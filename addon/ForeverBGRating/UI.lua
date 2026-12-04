@@ -186,7 +186,7 @@ local function window(name, w, h, savedKey)
 end
 
 local function short(n)
-  if not n then return "—" end
+  if not n then return "-" end
   if n >= 1e6 then return ("%.1f%s"):format(n / 1e6, L.MLN) end
   if n >= 1e4 then return ("%d%s"):format(math.floor(n / 1e3 + 0.5), L.THS) end
   if n >= 1e3 then return ("%.1f%s"):format(n / 1e3, L.THS) end
@@ -420,7 +420,7 @@ function ns.RefreshUI()
 
   local s = stats(c)
   local total = s.w + s.l + s.left
-  local vals = { s.w, s.l, s.left, total > 0 and (math.floor(s.w / total * 100 + 0.5) .. "%") or "—" }
+  local vals = { s.w, s.l, s.left, total > 0 and (math.floor(s.w / total * 100 + 0.5) .. "%") or "-" }
   for i, t in ipairs(main.tiles) do t.num:SetText(vals[i]) end
   main.note:SetText(s.grp > 0 and L.NOTE_GRP:format(s.grp) or L.NOTE_SOLO)
 
@@ -431,7 +431,7 @@ function ns.RefreshUI()
       local n = d.w + d.l
       local rate = n > 0 and d.w / n or 0
       p.name:SetText(m)
-      p.wl:SetText(code(C.win) .. d.w .. "|r" .. code(C.ink3) .. " – |r" .. code(C.loss) .. d.l .. "|r")
+      p.wl:SetText(code(C.win) .. d.w .. "|r" .. code(C.ink3) .. " - |r" .. code(C.loss) .. d.l .. "|r")
       p.sub:SetText(L.MAP_SUB:format(n, math.floor(rate * 100 + 0.5)))
       p.fill:SetWidth(math.max(1, 110 * rate))
       p:Show()

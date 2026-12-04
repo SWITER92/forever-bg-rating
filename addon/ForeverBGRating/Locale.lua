@@ -63,7 +63,7 @@ if GetLocale() == "ruRU" then
   L.CHAIN_BAD = "журнал повреждён на бою №%d. Сайт не примет записи начиная с него."
   L.SUMMARY = "%s: побед %d, поражений %d, выходов из боя %d. Ещё не выгружено: %d."
   L.EXPORT_TITLE = "Forever BG Rating: выгрузка"
-  L.EXPORT_HINT = "Нажми Ctrl+C, затем на сайте: «Скачать» → «Загрузить вручную»."
+  L.EXPORT_HINT = "Нажми Ctrl+C, затем на сайте: «Скачать», «Загрузить вручную»."
   L.NOTHING_TO_EXPORT = "новых боёв для выгрузки нет. Весь журнал: /bgr export all"
   L.HELP = "/bgr: окно; /bgr summary: итоги в чат; /bgr last: последние 5 боёв; /bgr export: новые бои для сайта; /bgr export all: весь журнал; /bgr check: проверить журнал; /bgr minimap: кнопка у миникарты"
   L.IN_PROGRESS = "идёт бой: %s."
