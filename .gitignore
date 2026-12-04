@@ -1,0 +1,16 @@
+# build output
+dist/
+*.exe
+*.syso
+app/go.sum
+go.work
+go.work.sum
+# server data
+server/data/
+server/backups/
+server/.env
+__pycache__/
+*.pyc
+
+# Battleground art (Blizzard) is hosted on the server only
+server/static/bg/

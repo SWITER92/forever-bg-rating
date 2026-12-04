@@ -1,0 +1,61 @@
+# Builds the Windows app from this repository's code on GitHub's own machines.
+# Every release file is made here, never on someone's computer, so what you
+# download is exactly what this code produces. SHA256SUMS.txt lists checksums.
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+
+      - name: Build the app
+        working-directory: app
+        shell: bash
+        run: |
+          go mod tidy
+          go vet ./...
+          go run github.com/akavel/rsrc@v0.10.2 -manifest app.manifest -ico icon.ico -arch amd64 -o rsrc_windows_amd64.syso
+          VERSION="${GITHUB_REF_NAME#v}"
+          mkdir -p ../dist
+          go build -trimpath -ldflags "-H=windowsgui -s -w -X main.version=${VERSION}" -o ../dist/ForeverBGRating.exe .
+
+      - name: Pack the addon
+        shell: pwsh
+        run: Compress-Archive -Path addon/ForeverBGRating -DestinationPath dist/ForeverBGRating-addon.zip
+
+      - name: Checksums
+        shell: bash
+        run: cd dist && sha256sum ForeverBGRating.exe ForeverBGRating-addon.zip > SHA256SUMS.txt && cat SHA256SUMS.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: forever-bg-rating
+          path: dist/*
+
+      - name: Publish the release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          body: |
+            **Как поставить**
+            1. Скачай `ForeverBGRating-addon.zip` и распакуй папку `ForeverBGRating` в `Interface\AddOns` клиента Forever.
+            2. Скачай `ForeverBGRating.exe` и запусти. Если Windows покажет «Windows защитила ваш компьютер» — «Подробнее» → «Выполнить в любом случае» (у программы нет платной подписи).
+            3. Играй. Бои уходят на сайт сами, когда ты выходишь из игры или пишешь `/reload`.
+
+            Файлы собраны сервисом GitHub Actions из кода этого репозитория. Контрольные суммы — в `SHA256SUMS.txt`.

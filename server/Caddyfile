@@ -1,0 +1,9 @@
+# SITE_ADDRESS=:80 serves the site by IP over plain HTTP.
+# Put a domain there (rating.example.com) and Caddy gets an HTTPS certificate by itself.
+{$SITE_ADDRESS::80} {
+	encode gzip
+	request_body {
+		max_size 4MB
+	}
+	reverse_proxy app:8000
+}

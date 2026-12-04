@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<title>Forever BG Rating</title>
+<style>
+/* Looks like an in-game journal: dark stone, gold-edged frames, gold serif
+   titles, battleground plates with their own drawn art. All art is original. */
+@font-face{font-family:Phil;font-weight:400;src:url(data:font/woff2;base64,{{F400C}}) format("woff2");unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Phil;font-weight:400;src:url(data:font/woff2;base64,{{F400L}}) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+2190-21FF}
+@font-face{font-family:Phil;font-weight:700;src:url(data:font/woff2;base64,{{F700C}}) format("woff2");unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Phil;font-weight:700;src:url(data:font/woff2;base64,{{F700L}}) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+2190-21FF}
+:root{--stone:#0d0a08;--p1:#1c1611;--p2:#130f0b;--edge:#6b5226;--gold:#ffd24a;--gold2:#c9a24a;--ink:#ece3cf;--ink2:#b9ad95;--ink3:#857a66;--win:#5cc46a;--loss:#e5493d;--ally:#4f8fe8;--horde:#d23a2f;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{color:var(--ink);font:13.5px/1.45 "Segoe UI",system-ui,sans-serif;overflow:hidden;user-select:none;
+ background:radial-gradient(ellipse at 50% -10%,#2a1d12 0%,transparent 60%),var(--stone);
+ background-image:radial-gradient(ellipse at 50% -10%,#2a1d12 0%,transparent 60%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .4 0 0 0 0 .3 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E")}
+button{font:inherit;color:inherit;cursor:pointer}
+.ph{font-family:Phil,Georgia,serif}
+.num{font-variant-numeric:tabular-nums}
+.w{color:var(--win)}.l{color:var(--loss)}.m{color:var(--ink3)}.A{color:var(--ally)}.H{color:var(--horde)}
+.gold{color:var(--gold);text-shadow:0 1px 0 #000,0 0 8px rgba(0,0,0,.9)}
+/* gold-edged frame, like the game's panels */
+.frame{background:linear-gradient(180deg,var(--p1),var(--p2));border:1px solid #000;box-shadow:inset 0 0 0 1px var(--edge),inset 0 0 0 2px #120d08,inset 0 0 0 3px #3b2c17,0 3px 10px rgba(0,0,0,.7);border-radius:3px}
+.rule{height:1px;background:linear-gradient(90deg,transparent,#8a6a2e 15%,#8a6a2e 85%,transparent);margin:0}
+.btn{font-family:Phil,Georgia,serif;font-size:15px;min-height:32px;padding:0 16px;border-radius:3px;border:1px solid #000;color:var(--gold);text-shadow:0 1px 0 #000;
+ background:linear-gradient(180deg,#2c2118,#17110c);box-shadow:inset 0 0 0 1px #7a5d2a,inset 0 1px 0 #a8853f,0 1px 3px rgba(0,0,0,.6)}
+.btn:hover{background:linear-gradient(180deg,#3a2b1e,#1e1610);box-shadow:inset 0 0 0 1px #b08a40,inset 0 1px 0 #d6ae55,0 0 8px rgba(255,200,80,.2)}
+.btn.red{background:linear-gradient(180deg,#5a1a12,#2b0b08)}
+.btn.red:hover{background:linear-gradient(180deg,#72231a,#36100b)}
+.btn:disabled{opacity:.55;cursor:default}
+.btn:focus-visible,.med:focus-visible,.tab:focus-visible{outline:1px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+
+<style>
+.win{position:absolute;inset:8px;display:flex;flex-direction:column}
+header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:12px 18px 10px}
+header h1{margin:0;font:700 26px/1 Phil,Georgia,serif;letter-spacing:.01em}
+header .r{display:flex;gap:8px;justify-content:flex-end}
+.bar{display:flex;align-items:center;gap:14px;padding:12px 18px 14px;flex-wrap:wrap}
+.meds{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.med{width:58px;height:58px;border-radius:50%;border:0;padding:0;position:relative;display:grid;place-items:center;
+ background:radial-gradient(circle at 50% 35%,#3a2e22,#120d09 70%);box-shadow:inset 0 0 0 3px #8c6c2f,inset 0 0 0 4px #2a1f12,inset 0 0 0 6px #5a4520,0 2px 6px rgba(0,0,0,.8);transition:box-shadow .15s}
+.med b{font:700 28px/1 Phil,Georgia,serif;text-shadow:0 2px 2px #000}
+.med:hover{box-shadow:inset 0 0 0 3px #b8903e,inset 0 0 0 4px #2a1f12,inset 0 0 0 6px #7a5d2a,0 2px 6px rgba(0,0,0,.8)}
+.med[aria-current]{box-shadow:inset 0 0 0 3px #ffd24a,inset 0 0 0 4px #2a1f12,inset 0 0 0 6px #b8903e,0 0 0 2px #ffd24a,0 0 16px rgba(255,205,70,.55)}
+.med .f{position:absolute;right:-2px;bottom:-2px;width:18px;height:18px;border-radius:50%;border:2px solid #120d09;box-shadow:0 0 0 1px #8c6c2f}
+.tabs{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.tab[aria-current]{color:#fff2c4;background:linear-gradient(180deg,#4a3720,#241a10);box-shadow:inset 0 0 0 1px #ffd24a,inset 0 1px 0 #ffe9a0,0 0 10px rgba(255,205,70,.25)}
+.content{flex:1;overflow:auto;padding:16px 18px 18px;user-select:text}
+.content::-webkit-scrollbar{width:12px}.content::-webkit-scrollbar-thumb{background:#3a2c1a;border:3px solid #120d09;border-radius:6px}
+footer{display:flex;align-items:center;gap:12px;padding:10px 18px 12px}
+footer .dot{width:10px;height:10px;border-radius:50%;box-shadow:0 0 6px currentColor;flex:none}
+footer .t{color:var(--ink2)}
+footer .t b{color:var(--ink);font-weight:600}
+footer .btn{margin-left:auto}
+.note{padding:12px 16px;margin-bottom:14px;color:var(--ink2);display:flex;gap:14px;align-items:flex-start}
+.note b{color:var(--gold)}
+.note .x{margin-left:auto;background:none;border:0;color:var(--ink3);font-size:16px}
+</style>
+<div class="win frame">
+ <header><span></span><h1 class="gold ph">Рейтинг полей боя</h1><div class="r"><button class="btn" data-act="site">Сайт рейтинга</button></div></header>
+ <div class="rule"></div>
+ <div class="bar"><div class="meds" id="meds"></div>
+  <div class="tabs" id="tabs"><button class="btn tab" data-v="stats" aria-current="page">Статистика</button><button class="btn tab" data-v="sync">Отправка</button><button class="btn tab" data-v="settings">Настройки</button><button class="btn tab" data-v="about">О программе</button></div></div>
+ <div class="rule"></div>
+ <div class="content">
+  <div id="welcome" class="note frame" hidden><div><b class="ph" style="font-size:16px">Программа установлена.</b><br>Она будет запускаться вместе с Windows и ждать в значке у часов. Бои уходят на сайт сами, когда ты выходишь из игры или пишешь /reload. Скачанный файл можно удалить.</div><button class="x" data-act="hideWelcome" aria-label="Скрыть">✕</button></div>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center;margin-bottom:14px}
+.hero h2{margin:0;font:700 34px/1.05 Phil,Georgia,serif;text-shadow:0 2px 3px #000}
+.hero .sub{color:var(--ink2);margin-top:4px;font-size:14px}
+.rating{padding:12px 20px 12px 22px;display:flex;gap:18px;align-items:center}
+.rating .v{font:700 44px/1 Phil,Georgia,serif}
+.rating .k{color:var(--ink3);font-size:12px}
+.rating .s{color:var(--ink2);font-size:13px}
+.plaques{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.plq{padding:10px 14px 11px;text-align:center}
+.plq span{display:block;color:var(--gold2);font:400 13px Phil,Georgia,serif;letter-spacing:.02em}
+.plq b{display:block;font:700 24px/1.15 Phil,Georgia,serif;font-variant-numeric:tabular-nums;white-space:nowrap;text-shadow:0 1px 2px #000}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:16px}
+.card{position:relative;height:150px;overflow:hidden;padding:0}
+.card svg.art,.card img.art{position:absolute;inset:3px;width:calc(100% - 6px);height:calc(100% - 6px);border-radius:1px}
+.card img.art{object-fit:cover;object-position:50% 40%}
+.card .shade{position:absolute;inset:3px;background:linear-gradient(180deg,rgba(0,0,0,.72) 0%,rgba(0,0,0,.15) 40%,rgba(0,0,0,.05) 60%,rgba(0,0,0,.7) 100%)}
+.card .tl,.card .tr,.card .bl,.card .br{position:absolute;text-shadow:0 1px 2px #000,0 0 8px #000}
+.card .tl{left:18px;top:12px;font:700 23px/1.1 Phil,Georgia,serif;max-width:65%}
+.card .tr{right:18px;top:15px;font:700 17px Phil,Georgia,serif;display:flex;gap:7px;align-items:center}
+.card .bl{left:18px;bottom:11px;color:#efe6d2;font-size:13px}
+.card .br{right:18px;bottom:10px;font:700 15px Phil,Georgia,serif}
+.card.empty{display:grid;place-items:center;color:var(--ink3)}
+.split{display:grid;grid-template-columns:1fr;gap:14px}
+.box{padding:14px 18px 16px}
+.box h3{margin:0 0 10px;font:700 18px Phil,Georgia,serif}
+.fig{height:200px;position:relative}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font:11px "Segoe UI",sans-serif;fill:#8a7d67}
+.empty-t{color:var(--ink3);padding:10px 0}
+table{width:100%;border-collapse:collapse}
+th{color:var(--gold2);font:400 13px Phil,Georgia,serif;text-align:left;padding:4px 8px 7px;border-bottom:1px solid #4a3920;white-space:nowrap}
+td{padding:6px 8px;border-bottom:1px solid #241b12;white-space:nowrap}
+tbody tr:nth-child(odd) td{background:rgba(255,255,255,.018)}
+tbody tr:hover td{background:rgba(255,210,74,.06)}
+th:first-child,td:first-child{padding-left:2px}
+.r{text-align:right}
+td.map{color:#e9d7a8}
+@media (max-width:1080px){.plaques{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:820px){.cards{grid-template-columns:1fr}}
+</style>
+  <section id="v-stats"></section>
+
+<style>
+.kv .row{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 18px;border-bottom:1px solid #2a2016}
+.kv .row:last-child{border-bottom:0}
+.kv .row b{font:700 16px Phil,Georgia,serif;color:var(--gold)}
+.kv .row p{margin:3px 0 0;color:var(--ink3);font-size:12.5px}
+.path{font:12px Consolas,"Cascadia Mono",monospace;color:var(--ink2);word-break:break-all;margin-top:5px;background:rgba(0,0,0,.35);padding:5px 8px;border:1px solid #2a2016}
+.prose{color:var(--ink2);max-width:720px}
+.prose p{margin:0 0 10px}.prose b{color:var(--ink)}
+.prose h2{font:700 26px Phil,Georgia,serif;margin:0 0 12px}
+.prose ul{margin:0 0 12px;padding-left:20px}
+.chk{display:flex;gap:10px;align-items:center;cursor:pointer}
+.chk input{width:16px;height:16px;accent-color:#c9a24a;margin:0}
+</style>
+  <section id="v-sync" hidden></section>
+  <section id="v-settings" hidden></section>
+  <section id="v-about" hidden></section>
+ </div>
+ <div class="rule"></div>
+ <footer><span class="dot" id="dot"></span><span class="t" id="syncT"></span><button class="btn red" data-act="send" id="sendBtn">Отправить сейчас</button></footer>
+</div>
+
+<script>
+{
+const $=q=>document.querySelector(q);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const call=async(name,...a)=>{try{const f=window[name];if(!f)return null;const r=await f(...a);return typeof r==="string"?JSON.parse(r):r}catch(e){return null}};
+const CLS={WARRIOR:["Воин","#C69B6D"],PALADIN:["Паладин","#F48CBA"],HUNTER:["Охотник","#AAD372"],ROGUE:["Разбойник","#FFF468"],PRIEST:["Жрец","#FFFFFF"],SHAMAN:["Шаман","#0070DD"],MAGE:["Маг","#3FC7EB"],WARLOCK:["Чернокнижник","#8788EE"],DRUID:["Друид","#FF7C0A"]};
+const FAC={Horde:["Орда","H","#d23a2f"],Alliance:["Альянс","A","#4f8fe8"]};
+const RES={win:["Победа","w"],loss:["Поражение","l"],left:["Вышел","l"],draw:["Ничья","m"],unknown:["?","m"]};
+const STATE={nogame:"Журнал аддона не найден",network:"Сайт недоступен",rate:"Слишком часто, жду",other_install:"Персонаж привязан к другой установке аддона",edited:"Журнал изменён, сайт не принял",rewritten:"Журнал не совпадает с принятыми боями",broken_chain:"Журнал повреждён",need_full_log:"Сайт ждёт весь журнал",gap:"На сайте не хватает боёв",bad_line:"Сайт не смог прочитать журнал",not_export:"Сайт не смог прочитать журнал",mixed_characters:"Путаница с персонажами в журнале"};
+const pl=(n,a,b,c)=>{const m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<12||h>14)?b:c};
+const k=n=>n>=1e6?(n/1e6).toFixed(1).replace(".",",")+" млн":n>=1e4?Math.round(n/1e3)+" тыс.":n>=1e3?(n/1e3).toFixed(1).replace(".",",")+" тыс.":String(n);
+const z=n=>String(n).padStart(2,"0");
+const dt=t=>{const d=new Date(t*1000);return z(d.getDate())+"."+z(d.getMonth()+1)+" "+z(d.getHours())+":"+z(d.getMinutes())};
+const hm=t=>{const d=new Date(t*1000);return z(d.getHours())+":"+z(d.getMinutes())};
+const sg=n=>n>0?"+"+n:n<0?"−"+Math.abs(n):"0";
+
+/* ---------- battleground art, drawn here (no game assets) ---------- */
+const rng=s=>()=>(s=s*16807%2147483647)/2147483647;
+const ridge=(R,y,amp,step,W,H,col,jag=1)=>{let d=`M0 ${H} L0 ${y}`,yy=y;for(let x=0;x<=W+step;x+=step){yy=y+(R()-.5)*amp*2*jag+Math.sin(x/90)*amp*.6;d+=` L${x} ${yy.toFixed(1)}`}return `<path d="${d} L${W} ${H}Z" fill="${col}"/>`};
+const pines=(R,y,n,hmin,hmax,W,col)=>{let s="";for(let i=0;i<n;i++){const x=R()*W,h=hmin+R()*(hmax-hmin),w=h*.42,b=y+R()*10;s+=`<path d="M${x} ${b-h} L${x+w/2} ${b-h*.45} L${x+w*.28} ${b-h*.45} L${x+w*.62} ${b} L${x-w*.62} ${b} L${x-w*.28} ${b-h*.45} L${x-w/2} ${b-h*.45}Z" fill="${col}"/>`}return s};
+const palm=(x,b,h,col)=>`<path d="M${x} ${b} Q${x+6} ${b-h*.5} ${x+14} ${b-h}" stroke="${col}" stroke-width="3.5" fill="none"/>`+[[-30,6],[-10,-4],[14,-6],[34,4],[22,12]].map(([dx,dy])=>`<path d="M${x+14} ${b-h} q${dx*.5} ${dy-10} ${dx} ${dy+8}" stroke="${col}" stroke-width="4" fill="none" stroke-linecap="round"/>`).join("");
+const fort=(x,b,col,flag)=>`<path d="M${x} ${b} v-28 h6 v-6 h6 v6 h8 v-6 h6 v6 h6 v28z" fill="${col}"/><path d="M${x+19} ${b-34} v-22" stroke="${col}" stroke-width="2"/><path d="M${x+20} ${b-56} l16 5 -16 5z" fill="${flag}"/>`;
+const ART={
+ 489:(W,H,R)=>`<defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e5a3e"/><stop offset=".6" stop-color="#16301f"/><stop offset="1" stop-color="#0a160e"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#s)"/>${ridge(R,H*.42,14,30,W,H,"#24452f")}<rect y="${H*.5}" width="${W}" height="16" fill="#9cc4a0" opacity=".08"/>${pines(R,H*.66,26,26,48,W,"#183322")}${ridge(R,H*.72,8,24,W,H,"#10241a")}${fort(18,H*.8,"#0b1a11","#3d6fd0")}${fort(W-62,H*.8,"#0b1a11","#c0392b")}${pines(R,H*.98,22,40,74,W,"#07100a")}`,
+ 529:(W,H,R)=>`<defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6a3c1a"/><stop offset=".55" stop-color="#b5762e"/><stop offset="1" stop-color="#3a2410"/></linearGradient><radialGradient id="sun" cx=".72" cy=".42" r=".35"><stop offset="0" stop-color="#ffd98a" stop-opacity=".9"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient></defs><rect width="${W}" height="${H}" fill="url(#s)"/><rect width="${W}" height="${H}" fill="url(#sun)"/>${ridge(R,H*.56,6,40,W,H,"#7a4d20",.4)}${ridge(R,H*.66,5,50,W,H,"#5a3815",.4)}<g fill="#24150a"><rect x="${W*.62}" y="${H*.48}" width="10" height="${H*.24}"/><path d="M${W*.62+5} ${H*.5} l-22 -18 m22 18 l20 -20 m-20 20 l-20 22 m20 -22 l22 20" stroke="#24150a" stroke-width="5"/><path d="M${W*.3} ${H*.72} v-20 l16 -12 16 12 v20z"/></g>${ridge(R,H*.8,4,60,W,H,"#3a240e",.3)}<g stroke="#1e1208" stroke-width="2">${Array.from({length:14},(_,i)=>`<line x1="${i*W/13}" y1="${H*.86}" x2="${i*W/13}" y2="${H*.92}"/>`).join("")}<line x1="0" y1="${H*.88}" x2="${W}" y2="${H*.88}"/></g>${ridge(R,H*.95,3,70,W,H,"#1e1208",.2)}`,
+ 30:(W,H,R)=>`<defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a5578"/><stop offset=".7" stop-color="#1b2a40"/><stop offset="1" stop-color="#0c131e"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#s)"/>${ridge(R,H*.38,34,55,W,H,"#c9d6e6",1.3)}${ridge(R,H*.46,26,45,W,H,"#5d7392",1.1)}${ridge(R,H*.62,10,30,W,H,"#8fa3bd")}${pines(R,H*.78,24,24,44,W,"#1c2a3c")}${ridge(R,H*.84,4,40,W,H,"#b7c5d6",.5)}${pines(R,H*1.0,16,40,70,W,"#0e1622")}<g fill="#fff" opacity=".7">${Array.from({length:40},()=>`<circle cx="${R()*W}" cy="${R()*H}" r="${R()*1.3+.3}"/>`).join("")}</g>`,
+ 2997:(W,H,R)=>`<defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b2550"/><stop offset=".5" stop-color="#a04e52"/><stop offset=".62" stop-color="#f0a060"/><stop offset=".63" stop-color="#1f5a66"/><stop offset="1" stop-color="#0b2228"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#s)"/><circle cx="${W*.7}" cy="${H*.6}" r="26" fill="#ffd08a" opacity=".85"/><rect y="${H*.63}" width="${W}" height="${H*.37}" fill="#0f3a44" opacity=".55"/>${Array.from({length:8},(_,i)=>`<rect x="${W*.55+i*9}" y="${H*.66+i*5}" width="${40-i*4}" height="1.5" fill="#ffd08a" opacity=".5"/>`).join("")}<path d="M${W*.08} ${H*.64} q${W*.12} -${H*.2} ${W*.3} 0z" fill="#16222a"/><path d="M${W*.42} ${H*.64} q${W*.05} -${H*.08} ${W*.12} 0z" fill="#1a2830"/>${palm(W*.16,H*.6,48,"#0c1418")}${palm(W*.26,H*.62,36,"#0c1418")}<path d="M${W*.74} ${H} q${W*.1} -${H*.32} ${W*.26} -${H*.36} v${H*.36}z" fill="#081014"/>${palm(W*.86,H*.74,62,"#081014")}`,
+};
+const art=(map,seed)=>{const W=600,H=170,R=rng(seed||7),f=ART[map]||((W,H,R)=>`<rect width="${W}" height="${H}" fill="#2a2118"/>${ridge(R,H*.6,10,40,W,H,"#1d1711")}${ridge(R,H*.8,6,40,W,H,"#120e0a")}`);
+ return `<svg class="art" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${f(W,H,R)}</svg>`};
+const swords=c=>`<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3l10 10M3 4l10 10M20 3L10 13M21 4L11 14" stroke="${c}" stroke-width="2.4" stroke-linecap="round"/><path d="M6 15l3 3M18 15l-3 3M5 19l2 2M19 19l-2 2" stroke="${c}" stroke-width="2.4" stroke-linecap="round"/></svg>`;
+
+let V=null,cur=null,view="stats",site={},welcomeHidden=false;
+
+const syncInfo=()=>{
+ if(V.state!=="ok"&&STATE[V.state])return [V.state==="network"||V.state==="rate"?"#d9a441":"#e5493d",STATE[V.state],V.state==="nogame"?"Укажи папку игры в настройках или зайди в игру с аддоном и выйди.":V.state==="network"?"Попробую снова через 15 секунд.":"Подробности во вкладке «Отправка»."];
+ if(V.lastOk)return ["#5cc46a","Всё отправлено",`последняя отправка в ${hm(V.lastOk)}: ${V.lastNew} ${pl(V.lastNew,"новый бой","новых боя","новых боёв")}`];
+ if((V.found||[]).length)return ["#5cc46a","Слежу за журналом","бои уйдут на сайт после выхода из игры или /reload"];
+ return ["#857a66","Ищу игру…",""]};
+
+const renderTop=()=>{const [c,t,s]=syncInfo();$("#dot").style.color=c;$("#dot").style.background=c;$("#syncT").innerHTML=`<b>${esc(t)}</b>${s?" — "+esc(s):""}`;
+ $("#meds").innerHTML=(V.chars||[]).map(ch=>{const cl=CLS[ch.cls]||["","#ece3cf"],f=FAC[ch.faction]||["","","#857a66"];
+  return `<button class="med" data-ch="${esc(ch.id)}" title="${esc(ch.name)} — ${esc(ch.realm)}" ${ch.id===cur?'aria-current="true"':""}><b style="color:${cl[1]}">${esc((ch.name||"?")[0])}</b><span class="f" style="background:${f[2]}"></span></button>`}).join("")};
+
+const chart=h=>{const pts=[1500,...h.slice().reverse().filter(x=>x.st==="ok"||x.st==="left").map(x=>x.r)];
+ if(pts.length<3)return `<div class="empty-t">Мало засчитанных боёв для графика.</div>`;
+ const W=1000,H=200,L=42,R=48,T=10,B=18;let lo=Math.min(...pts),hi=Math.max(...pts);const st=[25,50,100,200,250,500].find(v=>(hi-lo)/v<=4)||500;lo=Math.floor(lo/st)*st-st;hi=Math.ceil(hi/st)*st;
+ const x=i=>L+i*(W-L-R)/(pts.length-1),y=v=>T+(hi-v)*(H-T-B)/(hi-lo);let g="";
+ for(let v=lo;v<=hi;v+=st)g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#3a2c1a" stroke-dasharray="2 4"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
+ const line=pts.map((v,i)=>(i?"L":"M")+x(i).toFixed(1)+" "+y(v).toFixed(1)).join("");
+ return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd24a" stop-opacity=".22"/><stop offset="1" stop-color="#ffd24a" stop-opacity="0"/></linearGradient></defs>${g}<path d="${line} L${x(pts.length-1)} ${H-B} L${L} ${H-B}Z" fill="url(#cg)"/><path d="${line}" fill="none" stroke="#ffd24a" stroke-width="2" vector-effect="non-scaling-stroke"/><text x="${W-R+6}" y="${y(pts.at(-1))+4}" style="fill:#ffd24a;font-weight:700">${pts.at(-1)}</text></svg>`};
+
+const siteOf=(b,sp)=>{if(!sp||!sp.hist)return null;const end=b.endAt||b.enterAt;return sp.hist.find(x=>x.map===b.mapName&&Math.abs(x.t-end)<=900)||null};
+const siteCell=(b,sp,sent)=>{if(b.seq>sent)return `<span class="m">не отправлен</span>`;const m=siteOf(b,sp);
+ if(!m)return `<span class="m">—</span>`;
+ if(m.st==="ok"||m.st==="left")return `<b class="${m.d>=0?"w":"l"}">${sg(m.d)}</b>`;
+ return `<span class="m">${{wait:"ждёт",party:"группа",afk:"AFK",patt:"проверка"}[m.st]||"—"}</span>`};
+
+const renderStats=()=>{const el=$("#v-stats");const ch=(V.chars||[]).find(c=>c.id===cur);
+ if(!ch){el.innerHTML=`<div class="frame box prose" style="max-width:680px"><h2 class="gold">Журнал аддона пока не найден</h2><ul><li>Поставь аддон <b>ForeverBGRating</b> версии 0.2.4 или новее.</li><li>Зайди в игру и выйди из неё или напиши <b>/reload</b>: так игра сохраняет журнал.</li><li>Если игра стоит в необычном месте, укажи папку в настройках.</li></ul><button class="btn" data-act="pick">Указать папку игры…</button></div>`;return}
+ const s=ch.stats,f=FAC[ch.faction]||["",""],cl=CLS[ch.cls]||["","#ece3cf"],sp=site[ch.id],sent=(V.sent||{})[ch.id]||0;
+ const tot=s.w+s.l+s.left,rate=tot?Math.round(s.w/tot*100)+"%":"—",heal=s.avgHeal>s.avgDmg;
+ let rating="—",sub="загружаю с сайта…";
+ if(sp===null)sub="на сайте пока нет";else if(sp&&sp.error)sub="сайт недоступен";
+ else if(sp){rating=sp.r;sub=sp.rank?`${sp.rank}-е место`:sp.frozen?"на проверке":`калибровка: ${sp.g_} из 10`}
+ const perMap={};if(sp&&sp.hist)for(const x of sp.hist)if(x.st==="ok"||x.st==="left")perMap[x.map]=(perMap[x.map]||0)+x.d;
+ const mapId={};for(const b of ch.battles)mapId[b.mapName]=b.map;
+ el.innerHTML=`<div class="hero"><div><h2 style="color:${cl[1]}">${esc(ch.name)}</h2><div class="sub">${cl[0]?cl[0]+" · ":""}<span class="${f[1]}">${f[0]}</span> · ${esc(ch.realm)}</div></div>
+ <div class="frame rating"><div><div class="k">Рейтинг</div><div class="v gold">${rating}</div></div><div><div class="s">${esc(sub)}</div><button class="btn" style="margin-top:8px" data-act="profile" data-arg="${esc(ch.id)}">Профиль на сайте</button></div></div></div>
+ <div class="plaques"><div class="frame plq"><span>Победы</span><b class="w">${s.w}</b></div><div class="frame plq"><span>Поражения</span><b class="l">${s.l}</b></div><div class="frame plq"><span>Выходы</span><b>${s.left}</b></div><div class="frame plq"><span>Доля побед</span><b>${rate}</b></div><div class="frame plq"><span>Серия</span><b class="${s.streak>0?"w":s.streak<0?"l":""}">${s.streak>0?"+"+s.streak:s.streak<0?"−"+(-s.streak):"—"}</b></div><div class="frame plq"><span>${heal?"Исцеление":"Урон"} за бой</span><b>${k(heal?s.avgHeal:s.avgDmg).replace(" тыс."," тыс")}</b></div></div>
+ <div class="cards">${(s.maps||[]).length?s.maps.map((m,i)=>{const n=m.w+m.l,p=n?Math.round(m.w/n*100):0,d=perMap[m.name];
+  return `<div class="frame card">${art(mapId[m.name],(mapId[m.name]||i)*7+3)}${mapId[m.name]?`<img class="art" src="${esc(String(V.server).replace(/\/+$/,""))}/static/bg/${mapId[m.name]}.jpg" alt="" style="object-position:${({30:"50% 12%",489:"50% 45%",529:"50% 60%",2997:"50% 55%"})[mapId[m.name]]||"50% 40%"}" onerror="this.remove()">`:""}<div class="shade"></div><div class="tl gold">${esc(m.name)}</div><div class="tr">${swords("#e8c66a")}<span><span class="w">${m.w}</span><span class="m"> – </span><span class="l">${m.l}</span></span></div><div class="bl">${n} ${pl(n,"бой","боя","боёв")} · ${p}% побед</div>${d!=null?`<div class="br ${d>=0?"w":"l"}">${sg(d)} к рейтингу</div>`:""}</div>`}).join(""):`<div class="frame card empty">Пока нет боёв из соло-очереди</div>`}</div>
+ <div class="split"><div class="frame box"><h3 class="gold">Рейтинг на сайте</h3><div class="fig">${sp&&sp.hist?chart(sp.hist):`<div class="empty-t">${sp===null?"Появится после первой отправки.":"Загружаю…"}</div>`}</div>
+  <p class="m" style="margin:8px 0 0;font-size:12.5px">${s.group?`Ещё ${s.group} ${pl(s.group,"бой","боя","боёв")} в группе — в рейтинг не идут. `:""}В среднем ${s.avgHk} почётных убийств за бой, лучший урон: ${k(s.bestDmg)}</p></div>
+ <div class="frame box"><h3 class="gold">Последние бои</h3><table><thead><tr><th>Дата</th><th>Поле боя</th><th>Итог</th><th class="r">${heal?"Хил":"Урон"}</th><th class="r" title="Убийства / почётные / смерти">У / П / С</th><th class="r">Рейтинг</th></tr></thead><tbody>${ch.battles.slice(0,20).map(b=>{const r=RES[b.res]||[b.res,"m"];return `<tr><td class="num m">${dt(b.enterAt)}</td><td class="map">${esc(b.mapName)}</td><td><span class="${r[1]}">${r[0]}</span>${b.solo?"":` <span class="m">(группа)</span>`}</td><td class="r num">${b.hasStats?k(b.byHeal?b.heal:b.dmg).replace(" тыс."," т."):"—"}${b.hasStats&&b.place?` <span class="m">#${b.place}</span>`:""}</td><td class="r num">${b.hasStats?`${b.kb} / ${b.hk} / ${b.deaths}`:"—"}</td><td class="r num">${siteCell(b,sp,sent)}</td></tr>`}).join("")}</tbody></table>
+ ${ch.battles.length>20?`<p class="m" style="margin:8px 0 0;font-size:12.5px">Показаны последние 20 из ${ch.battles.length}. Вся история — в профиле на сайте.</p>`:""}</div></div>`};
+
+const evText=e=>e.code==="ok"?`принято: ${e.new} ${pl(e.new,"новый бой","новых боя","новых боёв")}`:(STATE[e.code]||e.code);
+const renderSync=()=>{const [c,t,s]=syncInfo();
+ $("#v-sync").innerHTML=`<div class="frame box prose" style="max-width:none;margin-bottom:14px"><h2 class="gold">${esc(t)}</h2><p>${esc(s)}</p><p>Аддон ведёт журнал боёв, а игра сохраняет его на диск, когда ты выходишь из игры или пишешь /reload. Программа проверяет журнал раз в 15 секунд и отправляет на сайт только новые бои.</p>
+ ${(V.found||[]).length?`<b>Журнал аддона:</b>${V.found.map(p=>`<div class="path">${esc(p)}</div>`).join("")}`:""}</div>
+ <div class="frame box"><h3 class="gold">История отправки</h3><table><tbody>${(V.events||[]).length?V.events.map(e=>`<tr><td class="num m" style="width:120px">${dt(e.at)}</td><td>${esc(e.char)}</td><td class="r ${e.code==="ok"?"w":e.code==="network"?"m":"l"}">${esc(evText(e))}</td></tr>`).join(""):`<tr><td class="m">Отправок пока не было.</td></tr>`}</tbody></table></div>`};
+
+const renderSettings=()=>{
+ $("#v-settings").innerHTML=`<div class="frame kv" style="max-width:780px">
+ <div class="row"><div><b>Папка игры</b><p>${(V.found||[]).length?"Журнал аддона нашёлся сам.":"Журнал не найден. Укажи папку World of Warcraft, где лежат папки клиентов."}</p>${(V.gameDirs||[]).map(p=>`<div class="path">${esc(p)}</div>`).join("")}</div><button class="btn" data-act="pick">Указать…</button></div>
+ <div class="row"><label class="chk"><input type="checkbox" data-act="autostart" ${V.autostart?"checked":""}><span><b>Запускать вместе с Windows</b><p>Стартует свёрнутой в значок у часов.</p></span></label></div>
+ <div class="row"><div><b>Сайт рейтинга</b><div class="path">${esc(V.server)}</div></div><button class="btn" data-act="site">Открыть</button></div>
+ <div class="row"><div><b>Папка программы</b><p>Настройки и журнал работы (uploader.log).</p></div><button class="btn" data-act="folder">Открыть</button></div></div>`};
+
+const renderAbout=()=>{
+ $("#v-about").innerHTML=`<div class="frame box prose" style="max-width:780px"><h2 class="gold">Forever BG Rating ${esc(V.version||"")}</h2>
+ <p>Отправляет бои из журнала аддона ForeverBGRating на сайт соло-рейтинга полей боя WoW Forever.</p>
+ <p><b>Код открыт.</b> Аддон, программа и сайт лежат на GitHub. Каждую версию программы собирает сам GitHub из этого кода.</p>
+ <p><b>Что отправляется:</b> только записи о боях из журнала аддона — поле боя, время, итог, тип очереди и таблица боя (имена, классы, убийства, урон, исцеление). Никаких паролей, данных аккаунта и других файлов.</p>
+ <p><b>Как удалить:</b> сними галочку «Запускать вместе с Windows», закрой программу (значок у часов → Выход) и удали папку программы.</p>
+ <p class="m" style="font-size:12.5px">Рисунки полей боя нарисованы для этой программы. Шрифт Philosopher — Jovanny Lemonad, лицензия SIL OFL.</p>
+ <button class="btn" data-act="github">Код на GitHub</button> <button class="btn" data-act="site">Сайт рейтинга</button></div>`};
+
+const render=()=>{if(!V)return;
+ if(!cur||!(V.chars||[]).some(c=>c.id===cur))cur=(V.chars||[])[0]?.id||null;
+ $("#welcome").hidden=!V.firstRun||welcomeHidden;
+ renderTop();({stats:renderStats,sync:renderSync,settings:renderSettings,about:renderAbout})[view]();
+ for(const v of ["stats","sync","settings","about"])$("#v-"+v).hidden=v!==view;
+ document.querySelectorAll("#tabs .tab").forEach(b=>b.dataset.v===view?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"))};
+
+const loadSite=async id=>{if(!id)return;site[id]=await call("fbrSite",id);render()};
+window.fbrUpdate=async()=>{const v=await call("fbrState");if(v){V=v;render();for(const c of V.chars||[])if(!(c.id in site)||c.id===cur)loadSite(c.id)}};
+
+document.addEventListener("click",async ev=>{
+ const t=ev.target.closest("[data-ch],[data-v],[data-act]");if(!t)return;
+ if(t.dataset.ch){cur=t.dataset.ch;view="stats";render();loadSite(cur);return}
+ if(t.dataset.v){view=t.dataset.v;render();return}
+ const a=t.dataset.act;
+ if(a==="hideWelcome"){welcomeHidden=true;render();return}
+ if(a==="send"){const bs=document.querySelectorAll('[data-act="send"]');bs.forEach(b=>b.disabled=true);await call("fbrAction","send","");setTimeout(()=>{bs.forEach(b=>b.disabled=false);window.fbrUpdate()},2500);return}
+ if(a==="autostart"){await call("fbrAction","autostart",t.checked?"on":"off");window.fbrUpdate();return}
+ await call("fbrAction",a,t.dataset.arg||"");if(a==="pick")window.fbrUpdate()});
+
+window.fbrUpdate();setInterval(window.fbrUpdate,20000);
+}
+</script>
+</body></html>
