@@ -1,354 +1,441 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Forever BG Rating</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<title>Рейтинг полей боя · WoW Forever</title>
+<meta name="description" content="Соло-рейтинг полей боя WoW Forever: победы, поражения и рейтинг игроков из соло-очереди.">
 <style>
-/* VOICE calm instrument panel for a ladder people check after every battleground
-   COLOUR graphite night or warm paper; honour gold as the UI accent so blue and red stay the factions' own
-   SURFACES hairline-bordered cards, tinted status pills, faction wash only on the profile card
-   TYPE Onest throughout, heavy tabular numbers with tight tracking
-   MOTION one: a view rises in when you switch tabs */
-:root{color-scheme:light dark;
- --font:Onest,"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;--ease:cubic-bezier(.22,1,.36,1);
- --bg:light-dark(#f5f4f1,#111214);--solid:light-dark(#fff,#1a1b1e);--raised:light-dark(#efeeea,#24262a);
- --hover:light-dark(rgba(0,0,0,.04),rgba(255,255,255,.055));--line:light-dark(#e4e2de,rgba(255,255,255,.085));--line2:light-dark(#d3d0cb,rgba(255,255,255,.16));
- --ink:light-dark(#29292a,#f2f2f0);--ink2:light-dark(#5f5c57,rgba(255,255,255,.7));--ink3:light-dark(#77736d,rgba(255,255,255,.55));
- --gold:light-dark(#8d6210,#e3b85c);--goldSoft:light-dark(#f6ecd6,rgba(227,184,92,.14));
- --ally:light-dark(#2d5ec4,#729ef2);--horde:light-dark(#bd382e,#f06e63);
- --ok:light-dark(#2a7f53,#76c194);--warn:light-dark(#9a5a1c,#e19a5e);--bad:light-dark(#c13e35,#f07c70);
- --shadow:light-dark(0 1px 2px rgba(0,0,0,.05),0 1px 0 rgba(255,255,255,.04) inset);--r:12px}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* Same look as the desktop app: dark stone, gold-edged frames, gold serif titles,
+   battleground plates with the game's own loading-screen art. */
+@font-face{font-family:Phil;font-weight:400;font-display:swap;src:url(/static/fonts/philosopher-cyrillic-400-normal.woff2) format("woff2");unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Phil;font-weight:400;font-display:swap;src:url(/static/fonts/philosopher-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+2190-21FF}
+@font-face{font-family:Phil;font-weight:700;font-display:swap;src:url(/static/fonts/philosopher-cyrillic-700-normal.woff2) format("woff2");unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Phil;font-weight:700;font-display:swap;src:url(/static/fonts/philosopher-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+2190-21FF}
+:root{--stone:#0d0a08;--p1:#1c1611;--p2:#130f0b;--edge:#6b5226;--gold:#ffd24a;--gold2:#c9a24a;--ink:#ece3cf;--ink2:#b9ad95;--ink3:#857a66;
+ --win:#5cc46a;--loss:#e5493d;--ally:#4f8fe8;--horde:#e5493d;--serif:Phil,Georgia,serif;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--font);-webkit-font-smoothing:antialiased;overflow-x:clip}
-.band{padding-inline:max(4vw,16px)}
-.wrap{max-width:1200px;margin:0 auto}
-.scroll{overflow-x:auto}
-button,input,select{font:inherit;font-size:15px;color:inherit}
-.num{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
-:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:8px}
-svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.card{background:var(--solid);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
-@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-main>section:not([hidden])>.wrap{animation:rise .42s var(--ease)}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
- <symbol id="i-cup" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0Z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4"/></symbol>
- <symbol id="i-blades" viewBox="0 0 24 24"><path d="M4 4l9 9M4 4h3.5L14 10.5M4 4v3.5L10.5 14M20 4l-9 9M20 4h-3.5M20 4v3.5M14.5 14.5l4 4M9.5 14.5l-4 4M17 20l3-3M7 20l-3-3"/></symbol>
- <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6Z"/><path d="M9 12l2 2 4-4"/></symbol>
- <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/></symbol>
- <symbol id="i-find" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></symbol>
- <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></symbol>
- <symbol id="i-out" viewBox="0 0 24 24"><path d="M14 5h5v5M19 5l-8 8M17 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h4"/></symbol>
-</svg>
-
-<style>
-header{padding-top:clamp(24px,4vw,44px)}
-.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px 24px}
-h1{font:700 clamp(30px,4.2vw,42px)/1.08 var(--font);letter-spacing:-.025em;margin:0}
-.sub{margin:8px 0 0;color:var(--ink2);max-width:62ch}
-.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:22px}
-.figs>div{position:relative;display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:4px;padding:14px 16px 16px;overflow:hidden}
-.figs>div::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--bar)}
-.figs>div:nth-child(1){--bar:linear-gradient(90deg,var(--ally) 50%,var(--horde) 50%)}
-.figs>div:nth-child(2){--bar:var(--ok)}.figs>div:nth-child(3){--bar:var(--bad)}
-.figs b{font-size:clamp(24px,3vw,30px);line-height:1.1;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.figs span{font-size:14px;color:var(--ink2)}
-nav{display:flex;gap:2px;margin-top:22px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
-nav a{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 14px;color:var(--ink2);text-decoration:none;font-weight:600;white-space:nowrap;border-bottom:2px solid transparent;margin-bottom:-1px;border-radius:10px 10px 0 0;transition:color .14s,background .14s}
-nav a:hover{color:var(--ink);background:var(--hover)}
-nav a[aria-current]{color:var(--gold);border-bottom-color:var(--gold)}
-nav a:focus-visible{outline-offset:-2px}
-nav a span{max-width:16ch;overflow:hidden;text-overflow:ellipsis}
-@media(max-width:760px){.figs{gap:8px}.figs>div{padding:12px 12px 14px}.figs span{font-size:13px}}
-@media(max-width:600px){nav{flex-wrap:wrap;overflow:visible}nav a{padding:0 10px}}
-@media(max-width:420px){.figs b{font-size:22px}nav a svg{display:none}}
+body{color:var(--ink);font:14.5px/1.5 "Segoe UI",system-ui,-apple-system,sans-serif;overflow-x:clip;min-height:100vh;
+ background-color:var(--stone);
+ background-image:radial-gradient(ellipse 80% 50% at 50% -10%,#2a1d12 0%,transparent 70%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .4 0 0 0 0 .3 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E")}
+a{color:var(--gold)}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+.num{font-variant-numeric:tabular-nums}
+.w,.up{color:var(--win)}.l,.dn{color:var(--loss)}.m{color:var(--ink3)}.A{color:var(--ally)}.H{color:var(--horde)}
+.gold{color:var(--gold);text-shadow:0 1px 0 #000,0 0 8px rgba(0,0,0,.9)}
+.serif{font-family:var(--serif)}
+.frame{background:linear-gradient(180deg,var(--p1),var(--p2));border:1px solid #000;border-radius:3px;
+ box-shadow:inset 0 0 0 1px var(--edge),inset 0 0 0 2px #120d08,inset 0 0 0 3px #3b2c17,0 3px 10px rgba(0,0,0,.7)}
+.rule{height:1px;border:0;background:linear-gradient(90deg,transparent,#8a6a2e 15%,#8a6a2e 85%,transparent);margin:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:400 15px/1 var(--serif);min-height:36px;padding:0 16px;border-radius:3px;border:1px solid #000;
+ color:var(--gold);text-shadow:0 1px 0 #000;text-decoration:none;cursor:pointer;white-space:nowrap;
+ background:linear-gradient(180deg,#2c2118,#17110c);box-shadow:inset 0 0 0 1px #7a5d2a,inset 0 1px 0 #a8853f,0 1px 3px rgba(0,0,0,.6);transition:background .15s,box-shadow .15s}
+.btn:hover{background:linear-gradient(180deg,#3a2b1e,#1e1610);box-shadow:inset 0 0 0 1px #b08a40,inset 0 1px 0 #d6ae55,0 0 8px rgba(255,200,80,.2)}
+.btn.red{background:linear-gradient(180deg,#5a1a12,#2b0b08)}
+.btn.red:hover{background:linear-gradient(180deg,#72231a,#36100b)}
+.btn.big{font-size:17px;min-height:44px;padding:0 22px}
+.btn[aria-current]{color:#fff2c4;background:linear-gradient(180deg,#4a3720,#241a10);box-shadow:inset 0 0 0 1px #ffd24a,inset 0 1px 0 #ffe9a0,0 0 10px rgba(255,205,70,.25)}
+.btn:disabled{opacity:.55;cursor:default}
+.btn svg{width:17px;height:17px;flex:none}
+:focus-visible{outline:1px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 </style>
-<header class="band"><div class="wrap">
- <div class="top">
-  <div><h1>Рейтинг БГ</h1><p class="sub">WoW Forever, сезон 1. Очки только за бои, сыгранные из соло-очереди и подтверждённые другими игроками.</p></div>
- </div>
- <div class="figs"><div class="card"><b id="fPl">0</b><span>игроков в рейтинге</span></div><div class="card"><b id="fCf">0</b><span>боёв засчитано</span></div><div class="card"><b id="fRj">0</b><span>боёв не засчитано</span></div></div>
- <nav id="tabs"><a href="#leaders" data-v="leaders"><svg class="i"><use href="#i-cup"/></svg>Лидеры</a><a href="#matches" data-v="matches"><svg class="i"><use href="#i-blades"/></svg>Бои</a><a href="#upload" data-v="upload"><svg class="i"><use href="#i-up"/></svg>Загрузить</a><a href="#rules" data-v="rules"><svg class="i"><use href="#i-shield"/></svg>Как считается и защита</a><a href="#player" data-v="player" id="tabP" hidden><svg class="i"><use href="#i-user"/></svg><span>Профиль</span></a></nav>
-</div></header>
-
 <style>
-main>section{padding-block:22px 56px}
-.note{font-size:14px;color:var(--ink2);margin:0 0 14px}
-.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px;border-bottom:1px solid var(--line)}
-.search{position:relative;flex:1 1 240px;display:flex}
-.search svg{position:absolute;left:12px;top:13px;color:var(--ink3);pointer-events:none}
-.search input{width:100%;height:44px;padding:0 12px 0 40px;border:1px solid var(--line2);border-radius:10px;background:var(--bg);transition:border-color .14s}
-.search input::placeholder{color:var(--ink3)}
-.search input:hover,.sel select:hover{border-color:var(--ink3)}
-.sel{position:relative;display:flex}
-.sel select{appearance:none;height:44px;padding:0 36px 0 14px;border:1px solid var(--line2);border-radius:10px;background:var(--bg);font-weight:500;cursor:pointer}
-.sel::after{content:"";position:absolute;right:15px;top:17px;width:6px;height:6px;border:solid var(--ink2);border-width:0 1.7px 1.7px 0;transform:rotate(45deg);pointer-events:none}
-.sel option{background:var(--solid);color:var(--ink)}
-.sw{position:relative;display:inline-flex;gap:10px;align-items:center;min-height:44px;padding:0 14px 0 10px;border-radius:22px;border:1px solid var(--line2);color:var(--ink2);font-size:14px;font-weight:500;cursor:pointer;transition:background .14s,color .14s,border-color .14s}
-.sw:hover{background:var(--hover);color:var(--ink)}
-.sw input{position:absolute;opacity:0;width:1px;height:1px}
-.sw i{position:relative;width:30px;height:18px;border-radius:9px;background:var(--raised);box-shadow:0 0 0 1px var(--line2) inset;flex:none;transition:background .2s}
-.sw i::after{content:"";position:absolute;top:3px;left:3px;width:12px;height:12px;border-radius:50%;background:var(--ink3);transition:transform .24s var(--ease),background .2s}
-.sw:has(input:checked){color:var(--gold);border-color:transparent;background:var(--goldSoft)}
-.sw:has(input:checked) i{background:var(--gold);box-shadow:none}
-.sw:has(input:checked) i::after{transform:translateX(12px);background:var(--solid)}
-.sw:has(input:focus-visible){outline:2px solid var(--gold);outline-offset:2px}
+/* header + hero */
+.top{display:flex;align-items:center;gap:14px;padding:16px 0 18px;flex-wrap:wrap}
+.crest{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;flex:none;
+ background:radial-gradient(circle at 50% 35%,#3a2e22,#120d09 70%);box-shadow:inset 0 0 0 3px #8c6c2f,inset 0 0 0 4px #2a1f12,inset 0 0 0 6px #5a4520,0 2px 6px rgba(0,0,0,.8)}
+.crest svg{width:24px;height:24px}
+.brand h1{margin:0;font:700 24px/1.1 var(--serif)}
+.brand div{color:var(--ink3);font-size:13px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+.hero{position:relative;height:300px;overflow:hidden;margin-bottom:16px}
+.hero img{position:absolute;inset:3px;width:calc(100% - 6px);height:calc(100% - 6px);object-fit:cover;opacity:0;transition:opacity 1.8s ease}
+.hero img.on{opacity:1}
+.hero .shade{position:absolute;inset:3px;background:linear-gradient(90deg,rgba(8,6,4,.92) 0%,rgba(8,6,4,.75) 38%,rgba(8,6,4,.15) 70%,rgba(8,6,4,.35) 100%),linear-gradient(0deg,rgba(0,0,0,.55),transparent 40%)}
+.hero .in{position:absolute;inset:0;padding:30px 34px;display:flex;flex-direction:column;justify-content:center;max-width:620px}
+.hero h2{margin:0 0 10px;font:700 clamp(28px,4vw,40px)/1.08 var(--serif);text-shadow:0 2px 3px #000}
+.hero p{margin:0 0 20px;color:#e3d8c0;font-size:16px;text-shadow:0 1px 2px #000;max-width:48ch}
+.hero .acts{display:flex;gap:10px;flex-wrap:wrap}
+.hero .cap{position:absolute;right:16px;bottom:12px;font:400 13px var(--serif);color:#d8c9a6;text-shadow:0 1px 2px #000}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.plq{padding:11px 14px 12px;text-align:center}
+.plq span{display:block;color:var(--gold2);font:400 13.5px var(--serif);letter-spacing:.02em}
+.plq b{display:block;font:700 26px/1.15 var(--serif);font-variant-numeric:tabular-nums;white-space:nowrap;text-shadow:0 1px 2px #000}
+main>section{padding-bottom:48px}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+main>section:not([hidden]){animation:rise .35s ease}
+h3.t{margin:0 0 10px;font:700 20px var(--serif)}
+.box{padding:16px 20px 18px}
+.lead{color:var(--ink2);margin:0 0 14px}
+footer{padding:22px 0 30px;color:var(--ink3);font-size:13px;text-align:center}
+footer a{color:var(--ink2)}
+@media(max-width:760px){.hero{height:auto}.hero .in{position:relative;padding:26px 22px 40px}.hero .shade{background:rgba(8,6,4,.78)}nav{margin-left:0;width:100%}.figs{gap:6px}.plq b{font-size:21px}.plq span{font-size:12.5px}}
+</style>
+<style>
+/* tables, filters, people */
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 14px}
+.field{height:38px;padding:0 12px;border-radius:3px;border:1px solid #000;background:#0e0b08;box-shadow:inset 0 0 0 1px #4a3920,inset 0 2px 4px rgba(0,0,0,.6);color:var(--ink)}
+.field:hover,.field:focus{box-shadow:inset 0 0 0 1px #8a6a2e,inset 0 2px 4px rgba(0,0,0,.6);outline:0}
+input.field{flex:1 1 220px}
+select.field{cursor:pointer;padding-right:8px}
+select.field option{background:#17110c}
+.chk{display:inline-flex;gap:9px;align-items:center;cursor:pointer;color:var(--ink2);padding:0 6px;min-height:38px}
+.chk input{width:16px;height:16px;accent-color:#c9a24a;margin:0}
+.scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-th{font-size:13px;font-weight:600;color:var(--ink2);text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
-td{padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{color:var(--gold2);font:400 14px var(--serif);text-align:left;padding:8px 12px 9px;border-bottom:1px solid #4a3920;white-space:nowrap}
+td{padding:9px 12px;border-bottom:1px solid #241b12;vertical-align:middle}
+tbody tr:nth-child(odd) td{background:rgba(255,255,255,.018)}
+tbody tr.click{cursor:pointer}
+tbody tr.click:hover td{background:rgba(255,210,74,.06)}
 tbody tr:last-child td{border-bottom:0}
-tbody tr.click{cursor:pointer;transition:background .14s}tbody tr.click:hover{background:var(--hover)}
-tr:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
-th.num{text-align:right}
-.who{display:flex;align-items:center;gap:12px;font-weight:600}
-.dot{width:10px;height:10px;border-radius:50%;flex:none;box-shadow:0 0 0 2.5px var(--solid),0 0 0 4px currentColor}
-.meta{font-size:13px;color:var(--ink2);font-weight:400}
-.A{color:var(--ally)}.H{color:var(--horde)}
-.meta .A,.meta .H{font-weight:600}
-.rt{font-size:17px;font-weight:700;letter-spacing:-.01em}
-.up{color:var(--ok)}.dn{color:var(--bad)}
-td.up,td.dn{font-weight:600}
-.tag{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;line-height:1.25;padding:3px 10px;border-radius:12px;background:color-mix(in srgb,currentColor 13%,transparent)}
-.tag::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
-.rank{width:3.5em;font-weight:700;color:var(--ink3)}
-tr.top3 .rank{color:var(--ink)}
-tr.r1 .rank{color:var(--gold)}tr.r2 .rank{color:light-dark(#6d7480,#c3c9d2)}tr.r3 .rank{color:light-dark(#9c5f2a,#d49766)}
-.flag{color:var(--warn)}
-.more{display:block;margin:0 auto;min-height:44px;padding:0 20px;border-radius:10px;border:1px solid var(--line2);background:var(--solid);cursor:pointer;font-weight:600;transition:background .14s}
-.more:hover{background:var(--hover)}
-.card>.more{margin:12px auto}
-.card>.scroll+.more{margin-top:4px}
-main .wrap>.more{margin-top:14px}
-@media(max-width:600px){
- table{font-size:14px}th,td{padding:6px 4px}
- .filters{padding:10px}.sel,.sel select{flex:1 1 140px}.sw{flex:1 1 100%;border-radius:12px}
- .stack thead{display:none}.stack tr{display:grid;padding:10px 12px;border-bottom:1px solid var(--line)}.stack tbody tr:last-child{border-bottom:0}
- .stack td{display:flex;justify-content:space-between;align-items:center;gap:12px;border:0;text-align:right;padding:4px 0}
- .stack td::before{content:attr(data-l);color:var(--ink2);font-size:13px;font-weight:500;text-align:left;flex:none}
- .stack .who{text-align:left}.stack td.rank{width:auto}
+th.r,td.r{text-align:right}
+.rank{width:3.6em;font:700 17px var(--serif);color:var(--ink3)}
+.rank i{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;font-style:normal;color:#1a1208;text-shadow:none;box-shadow:inset 0 0 0 2px rgba(0,0,0,.35),0 1px 3px #000}
+.r1 .rank i{background:radial-gradient(circle at 40% 30%,#fff0a8,#e0b030 55%,#8a6514)}
+.r2 .rank i{background:radial-gradient(circle at 40% 30%,#ffffff,#c4cad4 55%,#6c727c)}
+.r3 .rank i{background:radial-gradient(circle at 40% 30%,#ffd9b0,#c98a4a 55%,#6e4320)}
+.who{display:flex;align-items:center;gap:12px}
+.med{position:relative;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;flex:none;
+ background:radial-gradient(circle at 50% 35%,#3a2e22,#120d09 70%);box-shadow:inset 0 0 0 2px #8c6c2f,inset 0 0 0 3px #2a1f12,inset 0 0 0 4px #5a4520,0 2px 4px rgba(0,0,0,.8)}
+.med b{font:700 18px/1 var(--serif);text-shadow:0 1px 2px #000}
+.med .f{position:absolute;right:-2px;bottom:-2px;width:13px;height:13px;border-radius:50%;border:2px solid #120d09;box-shadow:0 0 0 1px #8c6c2f}
+.med .f.A{background:var(--ally)}.med .f.H{background:var(--horde)}
+.nm{font-weight:600;color:var(--ink)}
+.meta{font-size:13px;color:var(--ink3)}
+.rt{font:700 19px var(--serif);color:var(--gold);text-shadow:0 1px 2px #000}
+.more{display:block;margin:12px auto}
+.empty{padding:30px 18px;text-align:center;color:var(--ink3)}
+.thumb{width:64px;height:36px;border-radius:2px;object-fit:cover;flex:none;box-shadow:0 0 0 1px #000,0 0 0 2px #5a4520;background:#2a2118}
+.mapc{display:flex;align-items:center;gap:12px}
+.mapc .nm{color:#e9d7a8}
+.detail td{background:rgba(0,0,0,.3)!important;color:var(--ink2);font-size:14px;padding:14px 16px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{display:inline-flex;align-items:center;gap:7px;min-height:32px;padding:0 12px;border-radius:3px;border:1px solid #000;background:#17110c;box-shadow:inset 0 0 0 1px #4a3920;cursor:pointer;font-size:14px}
+.chip:hover{box-shadow:inset 0 0 0 1px #8a6a2e}
+.tag{display:inline-block;font-size:12.5px;padding:1px 8px;border-radius:2px;border:1px solid rgba(255,210,74,.25);color:var(--ink2);background:rgba(0,0,0,.3);white-space:nowrap}
+@media(max-width:640px){
+ table{font-size:14px}th,td{padding:7px 6px}
+ .stack thead{display:none}.stack tr{display:grid;padding:10px 12px;border-bottom:1px solid #241b12}
+ .stack td{display:flex;justify-content:space-between;align-items:center;gap:12px;border:0;text-align:right;padding:3px 0;background:none!important}
+ .stack td::before{content:attr(data-l);color:var(--gold2);font:400 13px var(--serif);text-align:left;flex:none}
+ .stack td.rank{width:auto}.stack .who,.stack .mapc{text-align:left}
  .stack tr.detail{display:block}.stack tr.detail td{display:block;text-align:left}.stack tr.detail td::before{content:none}}
 </style>
-<main>
-<section id="v-leaders" class="band"><div class="wrap">
- <p class="note" id="modeNote"></p>
- <div class="card">
-  <div class="filters">
-   <span class="search"><svg class="i"><use href="#i-find"/></svg><input type="search" id="q" placeholder="Найти персонажа" aria-label="Найти персонажа"></span>
-   <span class="sel"><select id="ff" aria-label="Фракция"><option value="">Обе фракции</option><option value="A">Альянс</option><option value="H">Орда</option></select></span>
-   <span class="sel"><select id="fc" aria-label="Класс"><option value="">Все классы</option></select></span>
-   <label class="sw"><input type="checkbox" id="cal"><i></i>Показать калибровку (меньше 10 боёв)</label>
-  </div>
-  <div class="scroll"><table class="stack"><thead><tr><th>#</th><th>Игрок</th><th class="num">Рейтинг</th><th class="num">Победы–поражения</th><th class="num">% побед</th><th class="num">За 7 дней</th></tr></thead><tbody id="lb"></tbody></table></div>
-  <button class="more" id="lbMore" hidden>Показать ещё</button>
- </div>
-</div></section>
-
 <style>
-.feed td:first-child{white-space:nowrap;color:var(--ink2)}
-.detail td{background:var(--raised);font-size:14px;color:var(--ink2);padding-block:14px}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);background:var(--solid);border-radius:18px;padding:0 12px;font-size:14px;font-weight:600;cursor:pointer;min-height:36px;color:var(--ink);font-variant-numeric:tabular-nums;transition:background .14s,border-color .14s}
-.chip:hover{border-color:var(--ink3)}
-.st-conf{color:var(--ok)}.st-one,.st-side,.st-wait{color:var(--warn)}.st-disp,.st-left{color:var(--bad)}.st-party,.st-patt,.st-afk{color:var(--ink2)}
+/* profile */
+.ph{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:20px;align-items:center;padding:20px 24px;margin-bottom:14px}
+.ph .med{width:76px;height:76px;box-shadow:inset 0 0 0 3px #b8903e,inset 0 0 0 4px #2a1f12,inset 0 0 0 6px #7a5d2a,0 0 14px rgba(255,205,70,.25)}
+.ph .med b{font-size:36px}.ph .med .f{width:20px;height:20px}
+.ph h2{margin:0;font:700 34px/1.05 var(--serif);text-shadow:0 2px 3px #000}
+.ph .sub{color:var(--ink2);margin-top:4px}
+.ph .links{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.ph .links .btn{min-height:30px;font-size:14px;padding:0 12px}
+.rating{padding:12px 20px 12px 22px;display:flex;gap:16px;align-items:center}
+.rating .v{font:700 46px/1 var(--serif)}
+.rating .k{color:var(--ink3);font-size:12px}
+.rating .s{color:var(--ink2);font-size:13.5px}
+.plaques{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:16px}
+.card{position:relative;height:150px;overflow:hidden}
+.card img{position:absolute;inset:3px;width:calc(100% - 6px);height:calc(100% - 6px);object-fit:cover}
+.card .shade{position:absolute;inset:3px;background:linear-gradient(180deg,rgba(0,0,0,.72) 0%,rgba(0,0,0,.15) 40%,rgba(0,0,0,.05) 60%,rgba(0,0,0,.7) 100%)}
+.card>div{position:absolute;text-shadow:0 1px 2px #000,0 0 8px #000}
+.card .tl{left:18px;top:12px;font:700 23px/1.1 var(--serif);max-width:65%}
+.card .tr{right:18px;top:15px;font:700 18px var(--serif)}
+.card .bl{left:18px;bottom:11px;color:#efe6d2;font-size:13.5px}
+.card .br{right:18px;bottom:10px;font:700 15px var(--serif)}
+.fig{height:240px;position:relative}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font:12px "Segoe UI",sans-serif;fill:#8a7d67;font-variant-numeric:tabular-nums}
+.gl{stroke:#2a2016}
+.stack-gap>*+*{margin-top:14px}
+@media(max-width:1000px){.plaques{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){.ph{grid-template-columns:auto minmax(0,1fr)}.ph .rating{grid-column:1/-1}.cards{grid-template-columns:1fr}.ph h2{font-size:28px}}
 </style>
-<section id="v-matches" class="band" hidden><div class="wrap">
- <p class="note">Каждая строка: один бой, собранный из загрузок разных игроков. Нажми на бой, чтобы увидеть, кому и сколько начислено.</p>
- <div class="card">
-  <div class="scroll"><table class="stack feed"><thead><tr><th>Время</th><th>Карта</th><th>Победа</th><th class="num">Загрузки А / О</th><th>Статус</th></tr></thead><tbody id="fd"></tbody></table></div>
-  <button class="more" id="fdMore">Показать ещё</button>
- </div>
-</div></section>
-
 <style>
-.ph{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end;padding:24px;margin-bottom:12px;overflow:hidden}
-.ph::before{content:"";position:absolute;inset:0 0 auto;height:120px;background:linear-gradient(180deg,color-mix(in srgb,var(--f) 20%,transparent),transparent);pointer-events:none}
-.ph[data-f=A]{--f:var(--ally)}.ph[data-f=H]{--f:var(--horde)}
-.ph>*{position:relative}
-.ph h2{font-size:clamp(28px,3.6vw,40px);line-height:1.05;margin:0;letter-spacing:-.025em}
-.big{font-size:clamp(46px,6.5vw,68px);font-weight:700;line-height:1;letter-spacing:-.035em;font-variant-numeric:tabular-nums;text-align:right}
-.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:12px;margin:0 0 28px}
-.kv div{display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:4px;background:var(--solid);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
-.kv b{display:block;font-size:22px;font-weight:700;letter-spacing:-.015em;font-variant-numeric:tabular-nums}.kv span{font-size:13px;color:var(--ink2)}
-.fig{position:relative;min-height:270px;margin-bottom:28px}
-.fig>svg{position:absolute;inset:0;width:100%;height:100%}
-svg text{font:13px var(--font);fill:var(--ink2);font-variant-numeric:tabular-nums;paint-order:stroke;stroke:var(--solid);stroke-width:4px}
-.gl{stroke:var(--line)}
-h3{font-size:18px;font-weight:650;letter-spacing:-.01em;margin:0 0 10px}
-.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-.links a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--line2);border-radius:10px;background:var(--solid);color:var(--ink);text-decoration:none;font-weight:600;font-size:14px;transition:background .14s,border-color .14s}
-.links a svg{width:16px;height:16px;color:var(--ink2)}
-.links a:hover{border-color:var(--ink3)}
-@media(max-width:600px){.ph{grid-template-columns:1fr;padding:18px}.big{text-align:left}.ph .meta[style]{text-align:left!important}.kv{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
-</style>
-<section id="v-player" class="band" hidden><div class="wrap" id="pv"></div></section>
-
-<style>
-.up-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px;align-items:start}
-.up-card{padding:18px}
-.up-card textarea{width:100%;min-height:260px;resize:vertical;padding:12px 14px;border:1px solid var(--line2);border-radius:10px;background:var(--bg);color:var(--ink);font:13px/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace}
-.up-card textarea:hover{border-color:var(--ink3)}
-.up-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:10px;border:0;background:var(--gold);color:light-dark(#fff,#111214);font-weight:700;cursor:pointer;text-decoration:none}
-.btn:disabled{opacity:.5;cursor:default}
-.btn.ghost{background:transparent;border:1px solid var(--line2);color:var(--ink)}
-.steps{margin:0;padding:0;list-style:none;counter-reset:s}
-.steps li{position:relative;padding:0 0 14px 40px;color:var(--ink2)}
-.steps li::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:-2px;width:28px;height:28px;border-radius:50%;background:var(--raised);color:var(--ink);font-weight:700;display:grid;place-items:center;font-size:14px}
-.steps b{color:var(--ink)}
-.steps a{color:var(--gold);font-weight:600}
-.steps code{font:600 13px ui-monospace,Consolas,monospace;background:var(--raised);padding:1px 6px;border-radius:6px;color:var(--ink)}
-.res{margin-top:14px;padding:14px 16px;border-radius:10px;border:1px solid var(--line);background:var(--raised);color:var(--ink2)}
-.res.ok{border-color:color-mix(in srgb,var(--ok) 45%,transparent)}.res.err{border-color:color-mix(in srgb,var(--bad) 45%,transparent)}
-.res h4{margin:0 0 6px;font-size:16px;color:var(--ink)}
+/* download, open source, rules */
+.dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:16px}
+.dlc{position:relative;overflow:hidden;padding:0;display:flex;flex-direction:column}
+.dlc .pic{position:relative;height:130px;margin:3px 3px 0;overflow:hidden}
+.dlc .pic img{width:100%;height:100%;object-fit:cover;display:block}
+.dlc .pic::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.1),rgba(19,15,11,.95))}
+.dlc .pic h3{position:absolute;left:20px;bottom:8px;margin:0;z-index:1;font:700 26px var(--serif)}
+.dlc .body{padding:10px 20px 20px;display:flex;flex-direction:column;gap:12px;flex:1}
+.dlc p{margin:0;color:var(--ink2)}
+.dlc .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:auto}
+.dlc .ver{color:var(--ink3);font-size:13px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:16px}
+.step{padding:16px 18px 18px;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:start}
+.step .n{grid-row:span 2;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:700 20px var(--serif);color:var(--gold);
+ background:radial-gradient(circle at 50% 35%,#3a2e22,#120d09 70%);box-shadow:inset 0 0 0 2px #8c6c2f,inset 0 0 0 3px #2a1f12,inset 0 0 0 4px #5a4520}
+.step b{font:700 17px var(--serif);color:var(--ink)}
+.step p{margin:0;color:var(--ink2);font-size:14px}
+code{font:13px Consolas,"Cascadia Mono",monospace;background:rgba(0,0,0,.45);border:1px solid #2a2016;padding:1px 6px;color:#e9d7a8}
+.oss{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:0;margin-bottom:16px}
+.oss>div{padding:20px 24px 22px}
+.oss>div+div{border-left:1px solid #3b2c17}
+.oss p{margin:0 0 12px;color:var(--ink2)}
+.oss p b{color:var(--ink)}
+.checks{list-style:none;margin:0 0 16px;padding:0}
+.checks li{position:relative;padding:0 0 12px 30px;color:var(--ink2)}
+.checks li::before{content:"";position:absolute;left:2px;top:4px;width:14px;height:14px;transform:rotate(45deg);background:linear-gradient(135deg,#ffe08a,#b8862a);box-shadow:0 0 0 1px #000,0 0 6px rgba(255,205,70,.35)}
+.checks li b{color:var(--ink)}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+details.manual{margin-bottom:16px}
+.shot{padding:16px 20px 20px;margin-bottom:16px}.shot img{display:block;width:100%;height:auto;box-shadow:0 0 0 1px #000,0 0 0 2px #5a4520,0 6px 18px rgba(0,0,0,.6)}
+details.manual summary{cursor:pointer;list-style:none;padding:14px 20px;font:700 17px var(--serif);color:var(--gold);display:flex;align-items:center;gap:10px}
+details.manual summary::-webkit-details-marker{display:none}
+details.manual summary::before{content:"";width:8px;height:8px;border:solid var(--gold);border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform .2s}
+details.manual[open] summary::before{transform:rotate(45deg)}
+details.manual .in{padding:0 20px 20px}
+textarea.field{width:100%;min-height:200px;padding:10px 12px;resize:vertical;font:13px/1.5 Consolas,"Cascadia Mono",monospace;height:auto}
+.res{margin-top:12px;padding:12px 16px;border:1px solid #3b2c17;background:rgba(0,0,0,.3);color:var(--ink2)}
+.res.ok{border-color:rgba(92,196,106,.45)}.res.err{border-color:rgba(229,73,61,.5)}
+.res h4{margin:0 0 6px;font:700 16px var(--serif);color:var(--ink)}
 .res ul{margin:8px 0 0;padding-left:18px}
-.empty{padding:28px 18px;text-align:center;color:var(--ink2)}
-.empty a{color:var(--gold);font-weight:600}
-@media(max-width:860px){.up-grid{grid-template-columns:1fr}}
+.rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.rules .box p{margin:0 0 10px;color:var(--ink2)}.rules .box p:last-child{margin:0}
+.rules .wide{grid-column:1/-1}
+.formula code{font-size:14px;line-height:2}
+@media(max-width:860px){.dl,.steps,.oss,.rules{grid-template-columns:1fr}.oss>div+div{border-left:0;border-top:1px solid #3b2c17}}
 </style>
-<section id="v-upload" class="band" hidden><div class="wrap">
- <div class="up-grid">
-  <div class="card up-card">
-   <h3>Вставь выгрузку из аддона</h3>
-   <textarea id="upText" spellcheck="false" placeholder="FBR1~…" aria-label="Текст выгрузки"></textarea>
-   <div class="up-row"><button class="btn" id="upSend" disabled>Отправить</button><button class="btn ghost" id="upClear">Очистить</button></div>
+</head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-sw" viewBox="0 0 24 24"><path d="M4 3l10 10M3 4l10 10M20 3L10 13M21 4L11 14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="M6 15l3 3M18 15l-3 3M5 19l2 2M19 19l-2 2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></symbol>
+ <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+ <symbol id="i-gh" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></symbol>
+ <symbol id="i-out" viewBox="0 0 24 24"><path d="M14 5h5v5M19 5l-8 8M17 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+</svg>
+
+<header class="wrap">
+ <div class="top">
+  <div class="crest"><svg class="gold"><use href="#i-sw"/></svg></div>
+  <div class="brand"><h1 class="gold">Рейтинг полей боя</h1><div>WoW Forever · соло-очередь</div></div>
+  <nav id="tabs"><a class="btn" href="#leaders" data-v="leaders">Лидеры</a><a class="btn" href="#matches" data-v="matches">Бои</a><a class="btn" href="#rules" data-v="rules">Как считается</a><a class="btn" href="#player" data-v="player" id="tabP" hidden><span>Профиль</span></a><a class="btn red" href="#download" data-v="download"><svg><use href="#i-dl"/></svg>Скачать</a></nav>
+ </div>
+ <div id="intro">
+ <div class="frame hero" id="hero">
+  <img class="on" src="/static/bg/489.jpg" alt="" data-cap="Ущелье Песни Войны" style="object-position:50% 45%">
+  <img src="/static/bg/529.jpg" alt="" data-cap="Низина Арати" style="object-position:50% 60%" loading="lazy">
+  <img src="/static/bg/30.jpg" alt="" data-cap="Альтеракская долина" style="object-position:50% 15%" loading="lazy">
+  <img src="/static/bg/2997.jpg" alt="" data-cap="Острова Черного Копья" style="object-position:50% 55%" loading="lazy">
+  <div class="shade"></div>
+  <div class="in">
+   <h2 class="gold">Соло-рейтинг полей боя</h2>
+   <p>Вставай в очередь один. Победы и поражения сами попадают на сайт, а рейтинг растёт или падает после каждого боя.</p>
+   <div class="acts"><a class="btn red big" href="#download"><svg><use href="#i-dl"/></svg>Скачать бесплатно</a><a class="btn big" href="https://github.com/SWITER92/forever-bg-rating" target="_blank" rel="noopener"><svg><use href="#i-gh"/></svg>Открытый код</a></div>
+  </div>
+  <div class="cap" id="heroCap">Ущелье Песни Войны</div>
+ </div>
+ <div class="figs"><div class="frame plq"><span>Игроков в рейтинге</span><b id="fPl">0</b></div><div class="frame plq"><span>Боёв сыграно</span><b id="fCf">0</b></div><div class="frame plq"><span>Лучший рейтинг</span><b id="fTop" class="gold">—</b></div></div>
+ </div>
+</header>
+
+<main class="wrap">
+<section id="v-leaders">
+ <div class="frame">
+  <div class="bar">
+   <input type="search" class="field" id="q" placeholder="Найти персонажа" aria-label="Найти персонажа">
+   <select class="field" id="ff" aria-label="Фракция"><option value="">Обе фракции</option><option value="A">Альянс</option><option value="H">Орда</option></select>
+   <select class="field" id="fc" aria-label="Класс"><option value="">Все классы</option></select>
+   <label class="chk"><input type="checkbox" id="cal">Показать новичков (меньше 10 боёв)</label>
+  </div>
+  <hr class="rule">
+  <div class="scroll"><table class="stack"><thead><tr><th>#</th><th>Игрок</th><th class="r">Рейтинг</th><th class="r">Победы – поражения</th><th class="r">% побед</th><th class="r">За 7 дней</th></tr></thead><tbody id="lb"></tbody></table></div>
+  <button class="btn more" id="lbMore" hidden>Показать ещё</button>
+ </div>
+</section>
+
+<section id="v-matches" hidden>
+ <p class="lead">Последние бои. Нажми на бой, чтобы увидеть, кому и сколько рейтинга начислено.</p>
+ <div class="frame">
+  <div class="scroll"><table class="stack"><thead><tr><th>Поле боя</th><th>Время</th><th>Победила</th><th class="r">Игроки</th></tr></thead><tbody id="fd"></tbody></table></div>
+  <button class="btn more" id="fdMore">Показать ещё</button>
+ </div>
+</section>
+
+<section id="v-player" hidden><div id="pv"></div></section>
+
+<section id="v-download" hidden>
+ <div class="dl">
+  <div class="frame dlc">
+   <div class="pic"><img src="/static/bg/30.jpg" alt="" style="object-position:50% 15%"><h3 class="gold">Приложение</h3></div>
+   <div class="body">
+    <p>Само находит игру и отправляет твои бои на сайт. Показывает статистику по каждому персонажу и полю боя. Работает тихо, в трее рядом с часами.</p>
+    <div class="row"><a class="btn red big" id="dlApp" href="https://github.com/SWITER92/forever-bg-rating/releases/latest/download/ForeverBGRating.exe"><svg><use href="#i-dl"/></svg>Скачать для Windows</a><span class="ver" id="verApp">ForeverBGRating.exe</span></div>
+   </div>
+  </div>
+  <div class="frame dlc">
+   <div class="pic"><img src="/static/bg/529.jpg" alt="" style="object-position:50% 60%"><h3 class="gold">Аддон</h3></div>
+   <div class="body">
+    <p>Записывает итог каждого боя из соло-очереди: карту, победу или поражение и твою статистику. В игре открывается командой <code>/bgr</code>.</p>
+    <div class="row"><a class="btn red big" id="dlAddon" href="https://github.com/SWITER92/forever-bg-rating/releases/latest/download/ForeverBGRating-addon.zip"><svg><use href="#i-dl"/></svg>Скачать аддон</a><span class="ver" id="verAddon">ForeverBGRating-addon.zip</span></div>
+   </div>
+  </div>
+ </div>
+
+ <div class="steps">
+  <div class="frame step"><span class="n">1</span><b>Поставь аддон</b><p>Распакуй архив и положи папку <code>ForeverBGRating</code> в <code>Interface\AddOns</code> клиента Forever.</p></div>
+  <div class="frame step"><span class="n">2</span><b>Запусти приложение</b><p>Оно найдёт игру само. Если Windows спросит, нажми «Подробнее», затем «Выполнить в любом случае».</p></div>
+  <div class="frame step"><span class="n">3</span><b>Играй</b><p>Вставай на поле боя один. Бои уходят на сайт, когда ты выходишь из игры или пишешь <code>/reload</code>.</p></div>
+ </div>
+
+ <div class="frame shot"><h3 class="t gold">Так выглядит приложение</h3><img src="/static/app.jpg" alt="Окно приложения: рейтинг, статистика и поля боя персонажа" loading="lazy"></div>
+
+ <div class="frame oss">
+  <div>
+   <h3 class="t gold">Открытый код: проверь сам</h3>
+   <p>Весь код аддона, приложения и этого сайта лежит в открытом доступе на GitHub. Любой может прочитать, что делает программа, ещё до того как её скачать.</p>
+   <p>Файлы для скачивания <b>собирает сам GitHub</b> из этого кода, на своих серверах. Журнал каждой сборки открыт: видно, из какого кода и когда получен каждый файл. Подменить программу незаметно нельзя.</p>
+   <div class="acts"><a class="btn" href="https://github.com/SWITER92/forever-bg-rating" target="_blank" rel="noopener"><svg><use href="#i-gh"/></svg>Код на GitHub</a><a class="btn" href="https://github.com/SWITER92/forever-bg-rating/actions" target="_blank" rel="noopener">Журнал сборок<svg><use href="#i-out"/></svg></a></div>
+  </div>
+  <div>
+   <h3 class="t gold">Как убедиться в безопасности</h3>
+   <ul class="checks">
+    <li><b>Сверь контрольную сумму.</b> В PowerShell выполни <code>Get-FileHash .\ForeverBGRating.exe</code> и сравни с <a href="https://github.com/SWITER92/forever-bg-rating/releases/latest" target="_blank" rel="noopener">SHA256SUMS.txt</a> на странице выпуска. Совпало — это тот самый файл, что собрал GitHub.</li>
+    <li><b>Проверь на VirusTotal.</b> Загрузи файл на virustotal.com: его проверят десятки антивирусов.</li>
+    <li><b>Что делает приложение.</b> Читает только файл аддона <code>ForeverBGRating.lua</code> из папки игры и отправляет бои на этот сайт. Не трогает игру и другие аддоны, не просит пароли и права администратора.</li>
+    <li><b>Как удалить.</b> Выключи автозапуск в настройках приложения и удали папку <code>%LOCALAPPDATA%\ForeverBGRating</code>.</li>
+   </ul>
+  </div>
+ </div>
+
+ <details class="frame manual" id="manual">
+  <summary>Без приложения: загрузить бои вручную</summary>
+  <div class="in">
+   <p class="lead">В игре напиши <code>/bgr</code>, нажми «Выгрузить», скопируй текст (<code>Ctrl+C</code>) и вставь его сюда.</p>
+   <textarea class="field" id="upText" spellcheck="false" placeholder="FBR1~…" aria-label="Текст выгрузки"></textarea>
+   <div class="acts" style="margin-top:12px"><button class="btn red" id="upSend" disabled>Отправить</button><button class="btn" id="upClear">Очистить</button></div>
    <div id="upRes" aria-live="polite"></div>
   </div>
-  <div class="card up-card">
-   <h3>Как загрузить бои</h3>
-   <ol class="steps">
-    <li><b>Скачай аддон и программу</b> со <a href="https://github.com/SWITER92/forever-bg-rating/releases/latest">страницы выпусков на GitHub</a>. Код открыт, программу собирает сам GitHub.</li>
-    <li><b>Аддон</b> распакуй в папку <code>Interface\AddOns</code> клиента Forever.</li>
-    <li><b>Запусти программу.</b> Она будет отправлять бои сама, когда ты выходишь из игры или пишешь <code>/reload</code>.</li>
-    <li><b>Без программы:</b> в игре <code>/bgr</code> → «Выгрузить» → <code>Ctrl+C</code>, затем вставь текст слева и нажми «Отправить».</li>
-   </ol>
-  </div>
- </div>
-</div></section>
+ </details>
+</section>
 
-<style>
-.rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.rule{display:flex;flex-direction:column;padding:20px 20px 0;overflow:hidden}
-.rule h3{margin-bottom:8px}.rule p{margin:0 0 14px;color:var(--ink2)}
-.rule .n{margin:auto -20px 0;padding:12px 20px;background:var(--raised);border-top:1px solid var(--line);font-size:14px;color:var(--ink2)}
-.rule .n b{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
-.formula{padding:20px 22px;border-left:3px solid var(--gold)}
-.formula p{color:var(--ink2)}
-.formula code{font:600 14px/1.9 ui-monospace,"Cascadia Mono",Consolas,monospace;color:var(--ink);background:var(--raised);padding:2px 7px;border-radius:6px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
-@media(max-width:760px){.rules{grid-template-columns:1fr}}
-</style>
-<section id="v-rules" class="band" hidden><div class="wrap">
- <p class="note">Цифры под правилами — по всем загруженным боям.</p>
+<section id="v-rules" hidden>
  <div class="rules">
-  <div class="rule card"><h3>Рейтинг идёт только за соло-очередь</h3><p>Аддон запоминает, был ли ты в группе, когда вставал в очередь. Если хоть один участник загрузил бой с пометкой «группа», её членам этот бой не засчитывается. Если у группы аддона нет, помогает проверка по повторам: двое оказались в одной команде трижды за 4 часа. Такие бои помечаются для проверки, но рейтинг не отменяют: когда в очереди мало людей, одни и те же соло-игроки честно встречаются снова и снова.</p><p class="n">Отсеяно по аддону: <b id="rParty">0</b> · помечено по повторам: <b id="rPatt">0</b></p></div>
-  <div class="rule card"><h3>Бой засчитывается, только когда его подтвердили</h3><p>Нужны загрузки минимум с двух разных аккаунтов Battle.net, и хотя бы одна из них от команды соперника. Второй вариант: три загрузки и больше. Соперникам незачем подтверждать чужую победу, поэтому друзья не смогут вдвоём придумать бой.</p><p class="n" id="rConfMode"></p><p class="n">Ждут подтверждения: <b id="rWait">0</b></p></div>
-  <div class="rule card"><h3>Поражение не спрятать</h3><p>Бой попадает в профиль, если его загрузил любой из 20–30 участников, а не только ты сам. Если не загружать свои поражения, их всё равно загрузят соперники, а удалить бой из профиля нельзя.</p><p class="n">Доля засчитанных боёв, которые принёс кто-то другой: <b id="rOther">0</b></p></div>
-  <div class="rule card"><h3>Правку файла видно</h3><p>Файл аддона текстовый, и подделать его можно. Но загрузка, которая расходится с остальными (например, своё поражение переписано в победу), отклоняется. После трёх таких загрузок рейтинг персонажа замораживается до ручной проверки.</p><p class="n">Отклонено загрузок: <b id="rDisp">0</b> · заморожено персонажей: <b id="rFrozen">0</b></p></div>
-  <div class="rule card"><h3>Победы сверяются с официальным счётчиком Blizzard</h3><p>Оружейная Forever показывает, сколько раз персонаж выиграл на каждом поле боя (так данные берёт и Check PvP). Сайт периодически снимает этот счётчик. Если персонаж загрузил за период больше побед, чем вырос официальный счётчик, его рейтинг замораживается.</p><p class="n">Включится вместе со входом через Battle.net</p></div>
-  <div class="rule card"><h3>Вышел из боя — поражение, стоял AFK — без очков</h3><p>Аддон записывает, кого он видел в бою, и сам отмечает, если ты ушёл до конца. Ушедший получает поражение. Игрок без урона, хила и почётных убийств в победившей команде очков не получает, а в проигравшей теряет как обычно.</p><p class="n">Поражений за выход: <b id="rLeft">0</b> · побед AFK без очков: <b id="rAfk">0</b></p></div>
-  <div class="rule card"><h3>Один человек — один аккаунт</h3><p>Пока персонаж привязывается к установке аддона, с которой пришла его первая загрузка. Следующим этапом появится вход через Battle.net: персонажи привяжутся к аккаунту, и подтверждения с персонажей одного аккаунта будут считаться одним. Скрытый рейтинг есть у всех участников, даже незарегистрированных, чтобы сила команд считалась честно.</p><p class="n">Персонажей со скрытым рейтингом: <b id="rHidden">0</b></p></div>
- <div class="formula card"><h3>Формула</h3>
-  <p>Ожидание победы <code>E = 1 / (1 + 10^((R соперников − R своей команды) / 400))</code>, где R — средний рейтинг команды. Изменение <code>K × (итог − E)</code>, итог 1 за победу и 0 за поражение. K = 40 в первых 10 боях (калибровка), дальше 24. Старт 1500. Обыграл сильнее себя — получил много, проиграл слабее себя — много потерял.</p>
-  <p style="margin:0">Урон, хил и убийства на рейтинг не влияют, иначе хилеры и защитники флага оказались бы в проигрыше. Эти цифры показаны в профиле.</p>
+  <div class="frame box"><h3 class="t gold">Только соло-очередь</h3><p>Рейтинг начисляется за бои, на которые ты встал один. Если пошёл на поле боя группой, бой сохранится в истории, но рейтинг за него не изменится.</p></div>
+  <div class="frame box"><h3 class="t gold">Победа и поражение</h3><p>Победа добавляет рейтинг, поражение отнимает. Ушёл из боя до конца — это поражение. Простоял весь бой без урона, исцеления и убийств — за победу очков не будет.</p></div>
+  <div class="frame box"><h3 class="t gold">Сила соперников важна</h3><p>У каждой команды считается средний рейтинг. Обыграл сильнее себя — получишь много, проиграл слабым — много потеряешь. Победа над слабой командой даёт немного.</p></div>
+  <div class="frame box"><h3 class="t gold">Первые 10 боёв</h3><p>Все начинают с 1500. Первые 10 боёв рейтинг меняется сильнее, чтобы быстрее найти твой уровень. В таблицу лидеров игрок попадает после 10 боёв.</p></div>
+  <div class="frame box wide formula"><h3 class="t gold">Формула</h3>
+   <p>Шанс победы <code>E = 1 / (1 + 10^((R соперников − R своей команды) / 400))</code>, где R — средний рейтинг команды. Изменение рейтинга <code>K × (итог − E)</code>: итог 1 за победу и 0 за поражение. K = 40 в первых 10 боях, дальше 24.</p>
+   <p>Урон, исцеление и убийства на рейтинг не влияют, иначе лекари и защитники флага оказались бы в проигрыше. Эти цифры показаны в профиле.</p></div>
  </div>
- </div>
-</div></section>
+</section>
 </main>
+
+<footer class="wrap">Фанатский проект, не связан с Blizzard Entertainment. Арт полей боя © Blizzard Entertainment. · <a href="https://github.com/SWITER92/forever-bg-rating" target="_blank" rel="noopener">Код на GitHub</a></footer>
 
 <script>
 {
 const $=q=>document.querySelector(q);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const FN={A:"Альянс",H:"Орда"};
-const fmtT=t=>{const d=new Date(t*1000),z=n=>String(n).padStart(2,"0");return z(d.getDate())+"."+z(d.getMonth()+1)+" "+z(d.getHours())+":"+z(d.getMinutes())};
+const z=n=>String(n).padStart(2,"0");
+const fmtT=t=>{const d=new Date(t*1000);return z(d.getDate())+"."+z(d.getMonth()+1)+" "+z(d.getHours())+":"+z(d.getMinutes())};
 const sg=n=>n>0?"+"+n:n<0?"−"+Math.abs(n):"0";
 const pct=(w,g)=>g?Math.round(w/g*100):0;
-let S={players:[],feed:[],stats:{},mode:"beta"},cur=null,lbN=50,fdN=40,openM=null,hN=30,openH=null;
+const pl=(n,a,b,c)=>{const m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<12||h>14)?b:c};
+/* battleground art, by map name as the client reports it (ru and en clients) */
+const MAP={"Ущелье Песни Войны":489,"Warsong Gulch":489,"Низина Арати":529,"Arathi Basin":529,"Альтеракская долина":30,"Alterac Valley":30,"Острова Черного Копья":2997,"Острова Чёрного Копья":2997,"Darkspear Islands":2997};
+const POS={30:"50% 15%",489:"50% 45%",529:"50% 60%",2997:"50% 55%"};
+const art=(name,cls)=>{const id=MAP[name];return id?`<img class="${cls||""}" src="/static/bg/${id}.jpg" alt="" loading="lazy" style="object-position:${POS[id]}" onerror="this.style.visibility='hidden'">`:`<span class="${cls||""}"></span>`};
+let S={players:[],feed:[],stats:{}},cur=null,lbN=50,fdN=40,openM=null,hN=30,openH=null;
 
-const who=p=>`<span class="who"><span class="dot ${esc(p.f)}" style="background:${esc(p.cc)}"></span><span>${esc(p.n)}<br><span class="meta">${p.cls?esc(p.cls)+" · ":""}<span class="${esc(p.f)}">${FN[p.f]||""}</span>${p.realm?" · "+esc(p.realm):""}</span></span></span>`;
+const med=p=>`<span class="med"><b style="color:${esc(p.cc||"#ece3cf")}">${esc((p.n||"?").slice(0,1).toUpperCase())}</b><span class="f ${esc(p.f)}"></span></span>`;
+const who=p=>`<span class="who">${med(p)}<span><span class="nm">${esc(p.n)}</span><br><span class="meta">${p.cls?esc(p.cls)+" · ":""}<span class="${esc(p.f)}">${FN[p.f]||""}</span>${p.realm?" · "+esc(p.realm):""}</span></span></span>`;
 
+/* leaders */
 const renderLB=()=>{const q=$("#q").value.trim().toLowerCase(),ff=$("#ff").value,fc=$("#fc").value,cal=$("#cal").checked;
- const list=S.players.filter(p=>(cal||p.rank||p.frozen&&p.g_>=10)&&(!q||p.n.toLowerCase().includes(q))&&(!ff||p.f===ff)&&(!fc||p.cls===fc)).sort((a,b)=>(b.rank?1:0)-(a.rank?1:0)||b.r-a.r);
- if(!S.players.length){$("#lb").innerHTML=`<tr><td colspan="6" class="empty">Пока никто не загрузил бои. Будь первым: <a href="#upload">загрузить свои бои</a>.</td></tr>`;$("#lbMore").hidden=true;return}
- $("#lb").innerHTML=list.slice(0,lbN).map(p=>`<tr class="click${p.rank&&p.rank<=3?" top3 r"+p.rank:""}" tabindex="0" data-p="${esc(p.g)}"><td data-l="Место" class="rank">${p.rank||(p.frozen?"—":"кал.")}</td><td data-l="Игрок">${who(p)}${p.frozen?` <span class="tag flag">на проверке</span>`:""}</td><td data-l="Рейтинг" class="num rt">${p.r}</td><td data-l="Победы–поражения" class="num">${p.w}–${p.l}</td><td data-l="% побед" class="num">${pct(p.w,p.g_)}%</td><td data-l="За 7 дней" class="num ${p.d7>0?"up":p.d7<0?"dn":""}">${sg(p.d7)}</td></tr>`).join("")||`<tr><td colspan="6" class="empty">${cal?"Никого не нашлось. Попробуй убрать фильтры.":"В таблице пока никого: нужно 10 засчитанных боёв. Включи «Показать калибровку», чтобы увидеть всех."}</td></tr>`;
+ if(!S.players.length){$("#lb").innerHTML=`<tr><td colspan="6" class="empty">Пока никто не загрузил бои. Будь первым: <a href="#download">скачай приложение</a>.</td></tr>`;$("#lbMore").hidden=true;return}
+ const list=S.players.filter(p=>(cal||p.rank)&&(!q||p.n.toLowerCase().includes(q))&&(!ff||p.f===ff)&&(!fc||p.cls===fc)).sort((a,b)=>(b.rank?1:0)-(a.rank?1:0)||b.r-a.r);
+ $("#lb").innerHTML=list.slice(0,lbN).map(p=>`<tr class="click${p.rank&&p.rank<=3?" r"+p.rank:""}" tabindex="0" data-p="${esc(p.g)}"><td data-l="Место" class="rank">${p.rank?(p.rank<=3?`<i>${p.rank}</i>`:p.rank):"—"}</td><td data-l="Игрок">${who(p)}</td><td data-l="Рейтинг" class="r rt">${p.r}</td><td data-l="Победы – поражения" class="r"><span><span class="w">${p.w}</span> <span class="m">–</span> <span class="l">${p.l}</span></span></td><td data-l="% побед" class="r">${pct(p.w,p.g_)}%</td><td data-l="За 7 дней" class="r ${p.d7>0?"up":p.d7<0?"dn":"m"}">${sg(p.d7)}</td></tr>`).join("")||`<tr><td colspan="6" class="empty">${cal?"Никого не нашлось. Попробуй убрать фильтры.":"В таблице пока никого: нужно 10 боёв. Включи «Показать новичков», чтобы увидеть всех."}</td></tr>`;
  $("#lbMore").hidden=list.length<=lbN};
 ["q","ff","fc","cal"].forEach(id=>$("#"+id).addEventListener("input",()=>{lbN=50;renderLB()}));
 $("#lbMore").addEventListener("click",()=>{lbN+=50;renderLB()});
 
-const SL={conf:"засчитан",one:"ждёт подтверждения",side:"подтверждения только от одной команды",disp:"данные расходятся"};
-const HL={ok:"засчитан",left:"вышел из боя, поражение",afk:"AFK, без очков",party:"группа, без рейтинга",patt:"группа, найдена по повторам",wait:"ждёт подтверждения"};
+/* battles */
+const HL={ok:"",left:"вышел из боя",afk:"AFK, без очков",party:"группа, без рейтинга",patt:"",wait:"ещё не засчитан"};
 const renderFD=()=>{const feed=S.feed;
- if(!feed.length){$("#fd").innerHTML=`<tr><td colspan="5" class="empty">Боёв пока нет. <a href="#upload">Загрузить свои</a>.</td></tr>`;$("#fdMore").hidden=true;return}
- $("#fd").innerHTML=feed.slice(0,fdN).map((m,i)=>{const row=`<tr class="click" tabindex="0" data-m="${i}"><td data-l="Время">${fmtT(m.t)}</td><td data-l="Карта">${esc(m.map)}<br><span class="meta">${m.n} на ${m.n}</span></td><td data-l="Победа" class="${m.w||""}">${m.w?FN[m.w]:"—"}</td><td data-l="Загрузки А / О" class="num">${m.cnt.A} / ${m.cnt.H}</td><td data-l="Статус"><span class="tag st-${m.st}">${SL[m.st]}</span>${m.bad?` <span class="meta">отклонено: ${m.bad}</span>`:""}</td></tr>`;
- if(openM!==i)return row;const ch=m.ch||[];
- const body=m.st==="conf"?(ch.length?`Изменения у игроков с аддоном:<div class="chips">${ch.map(c=>`<button class="chip" data-p="${esc(c.g)}"><span class="${c.side}">${esc(c.name)}</span> ${c.s==="ok"||c.s==="left"?sg(c.d):"0, "+HL[c.s]}</button>`).join("")}</div>`:"Среди участников нет игроков с аддоном, менялся только скрытый рейтинг.")
-  :m.st==="side"?"Бой загрузили только игроки одной команды. Он засчитается, когда придёт загрузка от соперников или третья загрузка.":m.st==="one"?"Бой загрузил один игрок. Нужна ещё хотя бы одна загрузка с другой установки аддона.":"Загрузки противоречат друг другу, бой не засчитан. Расходящиеся загрузки получают отметку.";
- return row+`<tr class="detail"><td colspan="5">${body}</td></tr>`}).join("");$("#fdMore").hidden=feed.length<=fdN};
+ if(!feed.length){$("#fd").innerHTML=`<tr><td colspan="4" class="empty">Боёв пока нет.</td></tr>`;$("#fdMore").hidden=true;return}
+ $("#fd").innerHTML=feed.slice(0,fdN).map((m,i)=>{const done=m.st==="conf";
+  const row=`<tr class="click" tabindex="0" data-m="${i}"><td data-l="Поле боя"><span class="mapc">${art(m.map,"thumb")}<span class="nm">${esc(m.map)}</span></span></td><td data-l="Время" class="m">${fmtT(m.t)}</td><td data-l="Победила">${done&&m.w?`<b class="${m.w}">${FN[m.w]}</b>`:`<span class="tag">ещё не засчитан</span>`}</td><td data-l="Игроки" class="r">${m.n} на ${m.n}</td></tr>`;
+  if(openM!==i)return row;const ch=m.ch||[];
+  const body=done?(ch.length?`Рейтинг игроков с аддоном:<div class="chips">${ch.map(c=>`<button class="chip" data-p="${esc(c.g)}"><span class="${c.side}">${esc(c.name)}</span> ${c.s==="ok"||c.s==="left"?`<b class="${c.d>0?"up":c.d<0?"dn":"m"}">${sg(c.d)}</b>`:`<span class="m">${HL[c.s]||"0"}</span>`}</button>`).join("")}</div>`:"Среди участников пока нет игроков с аддоном.")
+   :"Бой ещё не засчитан, рейтинг не менялся.";
+  return row+`<tr class="detail"><td colspan="4">${body}</td></tr>`}).join("");
+ $("#fdMore").hidden=feed.length<=fdN};
 $("#fdMore").addEventListener("click",()=>{fdN+=40;renderFD()});
 
-const renderP=()=>{const p=cur,h=p.hist,a=p.avg||{};
+/* profile */
+const renderP=()=>{const p=cur,h=p.hist||[],a=p.avg||{};
  const chk=`https://forever.check-pvp.fr/eu/${encodeURIComponent(p.realm||"")}/${encodeURIComponent(p.n)}`,arm=`https://worldofwarcraft.blizzard.com/ru-ru/forever/eu/armory/character/${encodeURIComponent(p.n.toLowerCase())}-${encodeURIComponent((p.realm||"").toLowerCase())}`;
- $("#pv").innerHTML=`<div class="ph card" data-f="${esc(p.f)}"><div><h2>${esc(p.n)}</h2><div class="meta" style="font-size:16px;margin-top:6px"><span class="dot ${esc(p.f)}" style="background:${esc(p.cc)};display:inline-block;vertical-align:0;margin:0 6px 0 4px"></span> ${p.cls?esc(p.cls)+" · ":""}<span class="${esc(p.f)}">${FN[p.f]||""}</span> · ${esc(p.realm)}${p.frozen?` · <span class="tag flag">рейтинг заморожен: загрузки расходятся с другими игроками</span>`:""}</div>
- <div class="links"><a href="${chk}" target="_blank" rel="noopener">Check PvP<svg class="i"><use href="#i-out"/></svg></a><a href="${arm}" target="_blank" rel="noopener">Оружейная Blizzard<svg class="i"><use href="#i-out"/></svg></a></div></div><div><div class="big">${p.r}</div><div class="meta" style="text-align:right">${p.rank?"место "+p.rank:p.g_<10?"калибровка: "+p.g_+" из 10":"вне таблицы"}</div></div></div>
- <div class="kv"><div><b>${p.w}–${p.l}</b><span>победы–поражения</span></div><div><b>${pct(p.w,p.g_)}%</b><span>побед</span></div><div><b class="${p.d7>0?"up":p.d7<0?"dn":""}">${sg(p.d7)}</b><span>за 7 дней</span></div><div><b>${a.hk??0}</b><span>почётных убийств за бой</span></div><div><b>${((a.dmg||0)/1000).toFixed(1)} тыс.</b><span>урона за бой</span></div><div><b>${((a.heal||0)/1000).toFixed(1)} тыс.</b><span>исцеления за бой</span></div></div>
- <h3>Рейтинг по боям</h3><div class="fig card"><svg id="ch" role="img" aria-label="График рейтинга"></svg></div>
- <h3>История боёв</h3><div class="card"><div class="scroll"><table class="stack"><thead><tr><th>Время</th><th>Карта</th><th>Итог</th><th>Статус</th><th class="num">Изменение</th><th class="num">Рейтинг</th></tr></thead><tbody id="ht">${h.length?h.slice(0,hN).map((x,i)=>{const res=x.st==="wait"?"—":x.won?"победа":"поражение",rated=x.st==="ok"||x.st==="left";
-  const row=`<tr class="click" tabindex="0" data-h="${i}"><td data-l="Время">${fmtT(x.t)}</td><td data-l="Карта">${esc(x.map)}</td><td data-l="Итог" class="${x.st==="wait"?"":x.won?"up":"dn"}">${res}</td><td data-l="Статус"><span class="tag st-${x.st==="ok"?"conf":x.st}">${HL[x.st]}</span>${x.review?` <span class="tag flag">возможно группа</span>`:""}</td><td data-l="Изменение" class="num ${x.d>0?"up":x.d<0?"dn":""}">${rated?sg(x.d):"0"}</td><td data-l="Рейтинг" class="num">${x.r}</td></tr>`;
-  if(openH!==i)return row;const det=x.E!=null?`Средний рейтинг твоей команды ${x.own!=null?Math.round(x.own):"—"}, соперников ${x.opp!=null?Math.round(x.opp):"—"}. Ожидаемый шанс победы ${Math.round(x.E*100)}%. K = ${x.K}. ${rated?`${x.won?"Победа":"Поражение"}: ${x.K} × (${x.won?1:0} − ${x.E.toFixed(2)}) = ${sg(x.d)}.`:"Очки не начислены: "+HL[x.st]+"."}${x.hk!=null?` Статистика в бою: ${x.hk} почётных убийств, ${x.de??0} смертей, урон ${(x.dmg||0).toLocaleString("ru")}, исцеление ${(x.heal||0).toLocaleString("ru")}.`:""}`:"Бой пока не подтверждён другими игроками, рейтинг не менялся.";
-  return row+`<tr class="detail"><td colspan="6">${det}</td></tr>`}).join(""):`<tr><td colspan="6" class="empty">Боёв пока нет.</td></tr>`}</tbody></table></div>${h.length>hN?`<button class="more" id="hMore">Показать ещё</button>`:""}</div>`;
+ const by={};for(const x of h){if(x.st==="wait")continue;const m=by[x.map]||(by[x.map]={w:0,l:0,d:0});x.won?m.w++:m.l++;if(x.st==="ok"||x.st==="left")m.d+=x.d}
+ const maps=Object.entries(by).sort((A,B)=>(B[1].w+B[1].l)-(A[1].w+A[1].l));
+ $("#pv").innerHTML=`<div class="frame ph"><div>${med(p)}</div><div><h2 style="color:${esc(p.cc||"var(--ink)")}">${esc(p.n)}</h2><div class="sub">${p.cls?esc(p.cls)+" · ":""}<span class="${esc(p.f)}">${FN[p.f]||""}</span>${p.realm?" · "+esc(p.realm):""}</div>
+  <div class="links"><a class="btn" href="${chk}" target="_blank" rel="noopener">Check PvP<svg><use href="#i-out"/></svg></a><a class="btn" href="${arm}" target="_blank" rel="noopener">Оружейная Blizzard<svg><use href="#i-out"/></svg></a></div></div>
+  <div class="frame rating"><div><div class="k">Рейтинг</div><div class="v gold num">${p.r}</div></div><div class="s">${p.rank?p.rank+"-е место":"новичок: "+Math.min(p.g_,10)+" из 10 боёв"}</div></div></div>
+ <div class="plaques"><div class="frame plq"><span>Победы</span><b class="w">${p.w}</b></div><div class="frame plq"><span>Поражения</span><b class="l">${p.l}</b></div><div class="frame plq"><span>Доля побед</span><b>${pct(p.w,p.g_)}%</b></div><div class="frame plq"><span>За 7 дней</span><b class="${p.d7>0?"up":p.d7<0?"dn":""}">${sg(p.d7)}</b></div><div class="frame plq"><span>Урон за бой</span><b>${Math.round((a.dmg||0)/1000)} тыс</b></div><div class="frame plq"><span>Исцеление за бой</span><b>${Math.round((a.heal||0)/1000)} тыс</b></div></div>
+ <div class="cards">${maps.length?maps.map(([name,m])=>{const n=m.w+m.l;return `<div class="frame card">${art(name)}<div class="shade"></div><div class="tl gold">${esc(name)}</div><div class="tr"><span class="w">${m.w}</span><span class="m"> – </span><span class="l">${m.l}</span></div><div class="bl">${n} ${pl(n,"бой","боя","боёв")} · ${pct(m.w,n)}% побед</div><div class="br ${m.d>=0?"w":"l"}">${sg(m.d)} к рейтингу</div></div>`}).join(""):`<div class="frame card" style="display:grid;place-items:center;color:var(--ink3)">Пока нет боёв</div>`}</div>
+ <div class="stack-gap"><div class="frame box"><h3 class="t gold">Рейтинг по боям</h3><div class="fig"><svg id="ch" role="img" aria-label="График рейтинга"></svg></div></div>
+ <div class="frame box"><h3 class="t gold">История боёв</h3><div class="scroll"><table class="stack"><thead><tr><th>Поле боя</th><th>Время</th><th>Итог</th><th class="r">Изменение</th><th class="r">Рейтинг</th></tr></thead><tbody>${h.length?h.slice(0,hN).map((x,i)=>{const rated=x.st==="ok"||x.st==="left",res=x.st==="wait"?`<span class="tag">ещё не засчитан</span>`:`<b class="${x.won?"w":"l"}">${x.won?"Победа":"Поражение"}</b>${HL[x.st]?` <span class="meta">${HL[x.st]}</span>`:""}`;
+  const row=`<tr class="click" tabindex="0" data-h="${i}"><td data-l="Поле боя"><span class="mapc">${art(x.map,"thumb")}<span class="nm">${esc(x.map)}</span></span></td><td data-l="Время" class="m">${fmtT(x.t)}</td><td data-l="Итог">${res}</td><td data-l="Изменение" class="r ${rated&&x.d>0?"up":rated&&x.d<0?"dn":"m"}">${rated?sg(x.d):"0"}</td><td data-l="Рейтинг" class="r">${x.r}</td></tr>`;
+  if(openH!==i)return row;const det=x.E!=null?`Средний рейтинг твоей команды ${x.own!=null?Math.round(x.own):"—"}, соперников ${x.opp!=null?Math.round(x.opp):"—"}. Шанс победы ${Math.round(x.E*100)}%. ${rated?`${x.won?"Победа":"Поражение"}: ${x.K} × (${x.won?1:0} − ${x.E.toFixed(2)}) = ${sg(x.d)}.`:"Рейтинг не менялся: "+(HL[x.st]||"бой без рейтинга")+"."}${x.hk!=null?` В бою: ${x.hk} почётных убийств, ${x.de??0} смертей, урон ${(x.dmg||0).toLocaleString("ru")}, исцеление ${(x.heal||0).toLocaleString("ru")}.`:""}`:"Бой ещё не засчитан, рейтинг не менялся.";
+  return row+`<tr class="detail"><td colspan="5">${det}</td></tr>`}).join(""):`<tr><td colspan="5" class="empty">Боёв пока нет.</td></tr>`}</tbody></table></div>${h.length>hN?`<button class="btn more" id="hMore">Показать ещё</button>`:""}</div></div>`;
  const hm=$("#hMore");if(hm)hm.addEventListener("click",()=>{hN+=30;renderP()});
  chRO.disconnect();chRO.observe($("#ch"))};
 const drawCh=()=>{const s=$("#ch");if(!s||!cur)return;const W=s.clientWidth,H=s.clientHeight;if(!W)return;
- const pts=[1500,...cur.hist.slice().reverse().filter(x=>x.st==="ok"||x.st==="left").map(x=>x.r)];
- if(pts.length<3){s.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle">Пока мало засчитанных боёв для графика</text>`;return}
- const L=48,Rm=W<520?16:64,T=18,B=26;let lo=Math.min(...pts),hi=Math.max(...pts);const st=[25,50,100,200,250,500].find(v=>(hi-lo)/v<=5)||500;lo=Math.floor(lo/st)*st-st;hi=Math.ceil(hi/st)*st;
+ const pts=[1500,...(cur.hist||[]).slice().reverse().filter(x=>x.st==="ok"||x.st==="left").map(x=>x.r)];
+ if(pts.length<3){s.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle">Пока мало боёв для графика</text>`;return}
+ const L=46,Rm=W<520?14:58,T=14,B=24;let lo=Math.min(...pts),hi=Math.max(...pts);const st=[25,50,100,200,250,500].find(v=>(hi-lo)/v<=5)||500;lo=Math.floor(lo/st)*st-st;hi=Math.ceil(hi/st)*st;
  const x=i=>L+i*(W-L-Rm)/(pts.length-1),y=v=>T+(hi-v)*(H-T-B)/(hi-lo);let g="";
  for(let v=lo;v<=hi;v+=st)g+=`<line class="gl" x1="${L}" x2="${W-Rm}" y1="${y(v)}" y2="${y(v)}"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
- const col=cur.f==="A"?"var(--ally)":"var(--horde)",line=pts.map((v,i)=>(i?"L":"M")+x(i).toFixed(1)+" "+y(v).toFixed(1)).join("");
- g+=`<defs><linearGradient id="chG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:${col};stop-opacity:.3"/><stop offset="1" style="stop-color:${col};stop-opacity:0"/></linearGradient></defs><path d="${line} L${x(pts.length-1)} ${H-B} L${L} ${H-B}Z" fill="url(#chG)"/><path d="${line}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round"/><circle cx="${x(pts.length-1)}" cy="${y(pts.at(-1))}" r="5" fill="${col}" style="stroke:var(--solid);stroke-width:3"/>`;
- if(W>=520)g+=`<text x="${x(pts.length-1)+10}" y="${y(pts.at(-1))+5}" style="fill:var(--ink);font-weight:700">${pts.at(-1)}</text>`;
- g+=`<text x="${L}" y="${H-6}">1-й бой</text><text x="${W-Rm}" y="${H-6}" text-anchor="end">${pts.length-1}-й</text>`;s.innerHTML=g};
+ const line=pts.map((v,i)=>(i?"L":"M")+x(i).toFixed(1)+" "+y(v).toFixed(1)).join("");
+ g+=`<defs><linearGradient id="chG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd24a" stop-opacity=".28"/><stop offset="1" stop-color="#ffd24a" stop-opacity="0"/></linearGradient></defs><path d="${line} L${x(pts.length-1)} ${H-B} L${L} ${H-B}Z" fill="url(#chG)"/><path d="${line}" fill="none" stroke="#e8c050" stroke-width="2.2" stroke-linejoin="round"/><circle cx="${x(pts.length-1)}" cy="${y(pts.at(-1))}" r="5" fill="#ffd24a" stroke="#120d09" stroke-width="3"/>`;
+ if(W>=520)g+=`<text x="${x(pts.length-1)+10}" y="${y(pts.at(-1))+5}" style="fill:#ffd24a;font-weight:700">${pts.at(-1)}</text>`;
+ g+=`<text x="${L}" y="${H-4}">1-й бой</text><text x="${W-Rm}" y="${H-4}" text-anchor="end">${pts.length-1}-й</text>`;s.innerHTML=g};
 const chRO=new ResizeObserver(drawCh);
 
-const renderStats=()=>{const t=S.stats||{};const set=(id,v)=>{const e=$("#"+id);if(e)e.textContent=v??0};
- set("fPl",t.ranked);set("fCf",t.conf);set("fRj",t.not_conf);
- set("rParty",t.party);set("rPatt",t.review);set("rWait",t.not_conf);set("rOther",t.rated?Math.round(t.other/t.rated*100)+"%":"—");
- set("rDisp",t.disp);set("rFrozen",t.frozen);set("rLeft",t.left);set("rAfk",t.afk);set("rHidden",t.hidden);
- const beta=S.mode==="beta";
- $("#modeNote").textContent=beta?"Бета: пока игроков с аддоном мало, бой засчитывается уже по одной загрузке. Когда игроков станет больше, включится полная проверка с подтверждением от соперников.":"Бой засчитывается, когда его подтвердили другие игроки: две загрузки с разных установок аддона, одна из них от соперников, или три загрузки.";
- $("#rConfMode").textContent=beta?"Сейчас бета: бой засчитывается по одной загрузке, пока игроков с аддоном мало.":"Полная проверка включена.";
+const renderStats=()=>{const t=S.stats||{};$("#fPl").textContent=t.ranked??0;$("#fCf").textContent=t.conf??0;
+ const top=S.players.filter(p=>p.rank).sort((a,b)=>b.r-a.r)[0];$("#fTop").textContent=top?top.r:"—";
  const cls=[...new Set(S.players.map(p=>p.cls).filter(Boolean))].sort();const fc=$("#fc"),keep=fc.value;
  fc.innerHTML=`<option value="">Все классы</option>`+cls.map(c=>`<option>${esc(c)}</option>`).join("");fc.value=keep};
-
 const load=async()=>{try{const r=await fetch("/api/snapshot");if(r.ok)S=await r.json()}catch(e){}
- renderStats();renderLB();renderFD()};
+ S.players=S.players||[];S.feed=S.feed||[];renderStats();renderLB();renderFD()};
 
-const views=["leaders","matches","upload","rules","player"];
-const show=()=>{let v=location.hash.slice(1);if(!views.includes(v)||(v==="player"&&!cur))v="leaders";
+/* views */
+const views=["leaders","matches","download","rules","player"];
+const show=()=>{let v=location.hash.slice(1);if(v==="upload")v="download";if(!views.includes(v)||(v==="player"&&!cur))v="leaders";
  views.forEach(n=>$("#v-"+n).hidden=n!==v);document.querySelectorAll("#tabs a").forEach(a=>a.dataset.v===v?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
- $("#tabP").hidden=!cur;if(v==="player")drawCh()};
+ $("#tabP").hidden=!cur;$("#intro").hidden=v!=="leaders";if(v==="player")drawCh()};
 const openP=async key=>{try{const r=await fetch("/api/player/"+encodeURIComponent(key));if(!r.ok)return;cur=await r.json()}catch(e){return}
  hN=30;openH=null;$("#tabP span").textContent=cur.n;renderP();
- history.replaceState(null,"","?p="+encodeURIComponent(cur.id)+"#player");show();scrollTo(0,0)};
+ history.replaceState(null,"","?p="+encodeURIComponent(cur.id)+"#player");show();$("#tabs").scrollIntoView({block:"start"})};
 const act=ev=>{const t=ev.target.closest("[data-p],[data-m],[data-h]");if(!t)return;
  if(t.dataset.p!=null)openP(t.dataset.p);else if(t.dataset.m!=null){const i=+t.dataset.m;openM=openM===i?null:i;renderFD()}else{const i=+t.dataset.h;openH=openH===i?null:i;renderP()}};
 document.addEventListener("click",act);
 document.addEventListener("keydown",ev=>{if(ev.key==="Enter"&&ev.target.matches("tr.click"))act(ev)});
 addEventListener("hashchange",()=>{if(location.hash!=="#player"&&location.search)history.replaceState(null,"",location.pathname+location.hash);show()});
 
-/* upload */
-const ERR={not_export:"Это не похоже на выгрузку аддона. Скопируй весь текст из окна «Выгрузить», начиная со строки FBR1. Если аддон старше 0.2.3, обнови его: старые версии портят текст при копировании.",
- empty:"В выгрузке нет боёв.",too_big:"Выгрузка слишком большая.",bad_line:"Строка выгрузки повреждена. Скопируй текст ещё раз целиком.",
- edited:n=>`Бой №${n} изменён после записи: контрольная сумма не совпадает.`,mixed_characters:"В выгрузке бои разных персонажей или имя не совпадает с журналом.",
+/* hero: the four battlegrounds fade into each other */
+{const imgs=[...document.querySelectorAll("#hero img")];let k=0;
+ if(!matchMedia("(prefers-reduced-motion:reduce)").matches)setInterval(()=>{if(document.hidden)return;imgs[k].classList.remove("on");k=(k+1)%imgs.length;imgs[k].classList.add("on");$("#heroCap").textContent=imgs[k].dataset.cap},8000)}
+
+/* latest release from GitHub: version, date and size next to the download buttons */
+fetch("https://api.github.com/repos/SWITER92/forever-bg-rating/releases/latest").then(r=>r.ok?r.json():null).then(r=>{if(!r)return;
+ const d=new Date(r.published_at).toLocaleDateString("ru",{day:"numeric",month:"long"}),v=String(r.tag_name||"").replace(/^v/,""),sz=n=>(n/1048576).toFixed(1).replace(".",",")+" МБ";
+ for(const a of r.assets||[]){if(a.name==="ForeverBGRating.exe")$("#verApp").textContent=`Версия ${v} · ${d} · ${sz(a.size)}`;if(a.name==="ForeverBGRating-addon.zip")$("#verAddon").textContent=`Версия ${v} · ${d}`}}).catch(()=>{});
+
+/* manual upload */
+const ERR={not_export:"Это не похоже на выгрузку аддона. Скопируй весь текст из окна «Выгрузить», начиная со строки FBR1. Если аддон старый, обнови его.",
+ empty:"В выгрузке нет боёв.",too_big:"Выгрузка слишком большая.",bad_line:"Текст выгрузки повреждён. Скопируй его ещё раз целиком.",
+ edited:n=>`Бой №${n} изменён после записи.`,mixed_characters:"В выгрузке бои разных персонажей.",
  need_full_log:"Это первая загрузка персонажа. Выгрузи весь журнал: /bgr export all.",
- other_install:"Этот персонаж уже привязан к другой установке аддона. Когда появится вход через Battle.net, привязку можно будет перенести.",
- broken_chain:n=>`Журнал разорван на бою №${n}.`,rewritten:n=>`Бой №${n} уже был принят в другом виде. Переписывать принятые бои нельзя.`,
+ other_install:"Этот персонаж уже загружался с другого компьютера или из другой копии аддона.",
+ broken_chain:n=>`Журнал повреждён на бою №${n}.`,rewritten:n=>`Бой №${n} уже есть на сайте в другом виде.`,
  gap:n=>`На сайте нет боёв начиная с №${n}. Выгрузи весь журнал: /bgr export all.`,rate:"Слишком много загрузок подряд. Попробуй через несколько минут.",net:"Сервер не ответил. Попробуй ещё раз."};
-const FL={ends_before_start:"время конца раньше начала",overlaps_previous:"бой пересекается с предыдущим",no_own_row:"нет твоей строки в таблице боя",win_but_other_winner:"победа при другом победителе",hk_went_down:"счётчик почётных убийств уменьшился",hk_more_than_counter:"убийств в таблице больше, чем вырос счётчик"};
 const RES={win:"победа",loss:"поражение",left:"выход из боя",draw:"ничья",unknown:"итог неизвестен"};
 const ta=$("#upText"),send=$("#upSend"),out=$("#upRes");
 ta.addEventListener("input",()=>{send.disabled=!ta.value.trim()});
@@ -356,12 +443,11 @@ $("#upClear").addEventListener("click",()=>{ta.value="";send.disabled=true;out.i
 send.addEventListener("click",async()=>{send.disabled=true;send.textContent="Отправляю…";let r;
  try{const x=await fetch("/api/upload",{method:"POST",headers:{"Content-Type":"text/plain"},body:ta.value});r=await x.json()}catch(e){r={ok:false,code:"net"}}
  send.textContent="Отправить";send.disabled=!ta.value.trim();
- if(!r.ok){const m=ERR[r.code];out.innerHTML=`<div class="res err"><h4>Не принято</h4>${esc(typeof m==="function"?m(r.seq):m||"Неизвестная ошибка.")}${r.detail?`<p class="meta" style="margin:8px 0 0;font-family:ui-monospace,Consolas,monospace">Строка ${esc(r.line)}: ${esc(r.detail)}</p>`:""}</div>`;return}
- const b=r.battles||[],fl=r.flags||[];
- out.innerHTML=`<div class="res ok"><h4>${esc(r.character)}: принято новых боёв ${r.accepted}</h4>${r.known?`Уже были на сайте: ${r.known}. `:""}${r.player?`Рейтинг сейчас ${r.player.r}, ${r.player.w}–${r.player.l}${r.player.rank?", место "+r.player.rank:""}. `:""}
- ${b.length?`<ul>${b.slice(-8).reverse().map(x=>`<li>№${x.seq} · ${esc(x.map)} · ${RES[x.res]||esc(x.res)}${x.solo?"":" · группа"}</li>`).join("")}</ul>`:""}
- ${fl.length?`<p>Помечено для проверки: ${fl.map(f=>FL[f]||esc(f)).join("; ")}.</p>`:""}
- ${r.player?`<div class="up-row"><button class="btn ghost" data-p="${esc(r.player.g)}">Открыть профиль</button></div>`:""}</div>`;
+ if(!r.ok){const m=ERR[r.code];out.innerHTML=`<div class="res err"><h4>Не принято</h4>${esc(typeof m==="function"?m(r.seq):m||"Неизвестная ошибка.")}</div>`;return}
+ const b=r.battles||[];
+ out.innerHTML=`<div class="res ok"><h4>${esc(r.character)}: новых боёв ${r.accepted}</h4>${r.known?`Уже были на сайте: ${r.known}. `:""}${r.player?`Рейтинг сейчас ${r.player.r}, ${r.player.w}–${r.player.l}${r.player.rank?", "+r.player.rank+"-е место":""}.`:""}
+ ${b.length?`<ul>${b.slice(-8).reverse().map(x=>`<li>№${x.seq}, ${esc(x.map)}: ${RES[x.res]||esc(x.res)}${x.solo?"":", группа"}</li>`).join("")}</ul>`:""}
+ ${r.player?`<div class="acts" style="margin-top:10px"><button class="btn" data-p="${esc(r.player.g)}">Открыть профиль</button></div>`:""}</div>`;
  await load()});
 
 (async()=>{await load();const p=new URLSearchParams(location.search).get("p");if(p)await openP(p);show()})();
