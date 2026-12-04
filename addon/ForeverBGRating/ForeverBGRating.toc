@@ -2,7 +2,7 @@
 ## Title: Forever BG Rating
 ## Notes: Records your battleground results for the solo BG rating site.
 ## Notes-ruRU: Записывает результаты полей боя для сайта соло-рейтинга БГ.
-## Version: 0.2.4
+## Version: 0.3.0
 ## SavedVariables: ForeverBGRatingDB
 
 Locale.lua
