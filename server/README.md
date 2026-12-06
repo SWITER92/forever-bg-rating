@@ -7,7 +7,7 @@
 На своём компьютере, в PowerShell или терминале, из папки, где лежит архив:
 
 ```
-scp forever-bg-server-v4.zip root@185.125.100.30:/root/
+scp forever-bg-server-v5.zip root@185.125.100.30:/root/
 ssh root@185.125.100.30
 ```
 
@@ -15,7 +15,7 @@ ssh root@185.125.100.30
 
 ```
 apt-get update && apt-get install -y unzip
-unzip -o /root/forever-bg-server-v4.zip -d /opt/forever-bg
+unzip -o /root/forever-bg-server-v5.zip -d /opt/forever-bg
 cd /opt/forever-bg && bash deploy.sh
 ```
 
