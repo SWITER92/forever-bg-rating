@@ -7,6 +7,7 @@ package main
 import (
 	"embed"
 	"encoding/base64"
+	"encoding/json"
 	"io"
 	"log"
 	"net/url"
@@ -18,7 +19,7 @@ import (
 	"sync"
 	"syscall"
 	"time"
-	"encoding/json"
+	"unsafe"
 
 	"github.com/jchv/go-webview2"
 	"golang.org/x/sys/windows"
@@ -61,10 +62,10 @@ const (
 )
 
 var (
-	user32           = windows.NewLazySystemDLL("user32.dll")
-	procShowWindow   = user32.NewProc("ShowWindow")
-	procSetForegrnd  = user32.NewProc("SetForegroundWindow")
-	installedPath    string
+	user32          = windows.NewLazySystemDLL("user32.dll")
+	procShowWindow  = user32.NewProc("ShowWindow")
+	procSetForegrnd = user32.NewProc("SetForegroundWindow")
+	installedPath   string
 )
 
 func appDir() string {
@@ -227,6 +228,23 @@ func openURL(u string) {
 
 // ---------------------------------------------------------------- one copy only
 
+var procDwmSetAttr = windows.NewLazySystemDLL("dwmapi.dll").NewProc("DwmSetWindowAttribute")
+
+// themeWindow paints the Windows title bar and window border in the
+// program's colours instead of the system accent colour. Windows 10 only
+// takes the dark title bar; the colours need Windows 11.
+func themeWindow(hwnd uintptr) {
+	set := func(attr uintptr, v uint32) {
+		procDwmSetAttr.Call(hwnd, attr, uintptr(unsafe.Pointer(&v)), 4)
+	}
+	rgb := func(r, g, b uint32) uint32 { return r | g<<8 | b<<16 } // COLORREF is 0x00BBGGRR
+	set(20, 1)                                                     // DWMWA_USE_IMMERSIVE_DARK_MODE
+	set(19, 1)                                                     // the same on Windows 10 before 20H1
+	set(34, rgb(0x6b, 0x52, 0x26))                                 // DWMWA_BORDER_COLOR: the gold edge of the frames
+	set(35, rgb(0x14, 0x10, 0x0c))                                 // DWMWA_CAPTION_COLOR: dark stone
+	set(36, rgb(0xff, 0xd2, 0x4a))                                 // DWMWA_TEXT_COLOR: gold
+}
+
 // signal sets a named event of the running copy, if there is one.
 func signal(event string) bool {
 	name, _ := windows.UTF16PtrFromString(event)
@@ -345,6 +363,7 @@ func (a *app) openWindow() {
 			return
 		}
 		w.SetSize(1000, 640, webview2.HintMin)
+		themeWindow(uintptr(w.Window()))
 		_ = w.Bind("fbrState", a.state)
 		_ = w.Bind("fbrSite", a.u.SitePlayer)
 		_ = w.Bind("fbrAction", a.action)
