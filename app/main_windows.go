@@ -57,6 +57,7 @@ const (
 	repoURL   = "https://github.com/SWITER92/forever-bg-rating"
 	every     = 15 * time.Second
 	showEvent = `Local\ForeverBGRatingUploaderShow`
+	quitEvent = `Local\ForeverBGRatingUploaderQuit` // a newer copy asks the running one to make way
 )
 
 var (
@@ -116,9 +117,17 @@ func selfInstall() bool {
 	if strings.EqualFold(filepath.Clean(exe), filepath.Clean(target)) {
 		return false
 	}
-	// already running from the installed place: just ask it to show its window
-	if signalRunning() {
-		_ = copyFile(exe, target) // fails while it runs; the next start uses the new copy
+	// a copy is already running from the installed place: ask it to quit so
+	// this (usually newer) file can take its place, then start from there
+	if signal(quitEvent) {
+		for i := 0; i < 50 && copyFile(exe, target) != nil; i++ {
+			time.Sleep(200 * time.Millisecond)
+		}
+	} else if signalRunning() {
+		// a version from before the quit signal: it holds the file
+		if copyFile(exe, target) != nil {
+			msgBox("Forever BG Rating", "Сначала закрой старую версию программы: значок у часов → «Выход». Потом запусти этот файл снова.")
+		}
 		return true
 	}
 	_ = os.MkdirAll(appDir(), 0o755)
@@ -217,6 +226,23 @@ func openURL(u string) {
 }
 
 // ---------------------------------------------------------------- one copy only
+
+// signal sets a named event of the running copy, if there is one.
+func signal(event string) bool {
+	name, _ := windows.UTF16PtrFromString(event)
+	h, err := windows.OpenEvent(0x0002 /* EVENT_MODIFY_STATE */, false, name)
+	if err != nil {
+		return false
+	}
+	defer windows.CloseHandle(h)
+	return windows.SetEvent(h) == nil
+}
+
+func msgBox(title, text string) {
+	t, _ := windows.UTF16PtrFromString(title)
+	m, _ := windows.UTF16PtrFromString(text)
+	windows.MessageBox(0, m, t, windows.MB_OK|windows.MB_ICONINFORMATION)
+}
 
 // signalRunning asks an already running copy to show its window.
 func signalRunning() bool {
@@ -355,6 +381,8 @@ func main() {
 	}
 	evName, _ := windows.UTF16PtrFromString(showEvent)
 	ev, _ := windows.CreateEvent(nil, 0, 0, evName)
+	qName, _ := windows.UTF16PtrFromString(quitEvent)
+	qev, _ := windows.CreateEvent(nil, 0, 0, qName)
 
 	a := &app{u: core.New(appDir()), kick: make(chan bool, 1)}
 	a.u.Addon = bundledAddon()
@@ -375,6 +403,13 @@ func main() {
 			windows.WaitForSingleObject(ev, windows.INFINITE)
 			a.openWindow()
 		}
+	}()
+	go func() {
+		windows.WaitForSingleObject(qev, windows.INFINITE)
+		log.Printf("a newer copy asked to make way")
+		systray.Quit()
+		time.Sleep(2 * time.Second)
+		os.Exit(0)
 	}()
 	go func() {
 		force := true
