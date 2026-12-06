@@ -26,6 +26,8 @@ const SVName = "ForeverBGRating.lua"
 type Config struct {
 	Server   string   `json:"server"`
 	GameDirs []string `json:"gameDirs"` // chosen by the player when auto search finds nothing
+	// NoAutoAddon turns off installing and updating the addon in the game folder.
+	NoAutoAddon bool `json:"noAutoAddon,omitempty"`
 }
 
 type CharState struct {
@@ -64,6 +66,8 @@ type Uploader struct {
 	mu      sync.Mutex
 	status  Status
 	OnState func(Status)
+	Addon   *AddonPack  // the addon bundled with the program, if any
+	addons  []AddonInfo // what the last addon check found
 }
 
 func New(dir string) *Uploader {
@@ -312,11 +316,16 @@ func (u *Uploader) Pass(drives []string, force bool) {
 	}
 	// looking through the drives is slow-ish, so do it every 10 minutes,
 	// on demand, or while nothing has been found yet
-	if force || u.roots == nil || len(u.status.Found) == 0 || time.Since(u.rootsAt) > 10*time.Minute {
+	rescan := force || u.roots == nil || len(u.status.Found) == 0 || time.Since(u.rootsAt) > 10*time.Minute
+	if rescan {
 		u.roots = WowRoots(drives, append(append([]string{}, u.Cfg.GameDirs...), extra...))
 		u.rootsAt = time.Now()
 	}
-	files := SavedFiles(append(append([]string{}, u.roots...), u.Cfg.GameDirs...))
+	all := append(append([]string{}, u.roots...), u.Cfg.GameDirs...)
+	files := SavedFiles(all)
+	if rescan || u.addons == nil {
+		u.syncAddon(all, files)
+	}
 	u.setStatus(func(s *Status) {
 		s.Found = files
 		if len(files) > 0 && s.LastError == "nogame" {
@@ -420,6 +429,9 @@ type View struct {
 	Sent      map[string]int `json:"sent"`
 	Events    []Event     `json:"events"`
 	Autostart bool        `json:"autostart"`
+	Addon     []AddonInfo `json:"addon"`
+	AddonVer  string      `json:"addonVer"`
+	AutoAddon bool        `json:"autoAddon"`
 	FirstRun  bool        `json:"firstRun"`
 }
 
@@ -449,6 +461,11 @@ func (u *Uploader) View() View {
 	}
 	for i := len(u.events) - 1; i >= 0; i-- {
 		v.Events = append(v.Events, u.events[i])
+	}
+	v.Addon = append([]AddonInfo{}, u.addons...)
+	v.AutoAddon = !u.Cfg.NoAutoAddon
+	if u.Addon != nil {
+		v.AddonVer = u.Addon.Version
 	}
 	return v
 }

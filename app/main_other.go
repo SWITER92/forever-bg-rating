@@ -23,6 +23,7 @@ func main() {
 	dump := flag.Bool("dump", false, "print the window state as JSON and exit")
 	flag.Parse()
 	u := core.New(*dir)
+	u.Addon = bundledAddon()
 	if *server != "" {
 		u.Cfg.Server = *server
 	}

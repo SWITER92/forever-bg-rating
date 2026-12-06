@@ -263,22 +263,22 @@ textarea.field{width:100%;min-height:200px;padding:10px 12px;resize:vertical;fon
   <div class="frame dlc">
    <div class="pic"><img src="/static/bg/30.jpg" alt="" style="object-position:50% 15%"><h3 class="gold">Приложение</h3></div>
    <div class="body">
-    <p>Само находит игру и отправляет твои бои на сайт. Показывает статистику по каждому персонажу и полю боя. Работает тихо, в трее рядом с часами.</p>
+    <p>Само находит игру, ставит и обновляет аддон и отправляет твои бои на сайт. Показывает статистику по каждому персонажу и полю боя. Работает тихо, в трее рядом с часами.</p>
     <div class="row"><a class="btn red big" id="dlApp" href="https://github.com/SWITER92/forever-bg-rating/releases/latest/download/ForeverBGRating.exe"><svg><use href="#i-dl"/></svg>Скачать для Windows</a><span class="ver" id="verApp">ForeverBGRating.exe</span></div>
    </div>
   </div>
   <div class="frame dlc">
    <div class="pic"><img src="/static/bg/529.jpg" alt="" style="object-position:50% 60%"><h3 class="gold">Аддон</h3></div>
    <div class="body">
-    <p>Записывает итог каждого боя из соло-очереди: карту, победу или поражение и твою статистику. В игре открывается командой <code>/bgr</code>.</p>
+    <p>Записывает итог каждого боя из соло-очереди: карту, победу или поражение и твою статистику. В игре открывается командой <code>/bgr</code>. Приложение ставит его само, отдельно он нужен, только если ставишь вручную.</p>
     <div class="row"><a class="btn red big" id="dlAddon" href="https://github.com/SWITER92/forever-bg-rating/releases/latest/download/ForeverBGRating-addon.zip"><svg><use href="#i-dl"/></svg>Скачать аддон</a><span class="ver" id="verAddon">ForeverBGRating-addon.zip</span></div>
    </div>
   </div>
  </div>
 
  <div class="steps">
-  <div class="frame step"><span class="n">1</span><b>Поставь аддон</b><p>Распакуй архив и положи папку <code>ForeverBGRating</code> в <code>Interface\AddOns</code> клиента Forever.</p></div>
-  <div class="frame step"><span class="n">2</span><b>Запусти приложение</b><p>Оно найдёт игру само. Если Windows спросит, нажми «Подробнее», затем «Выполнить в любом случае».</p></div>
+  <div class="frame step"><span class="n">1</span><b>Запусти приложение</b><p>Оно само найдёт игру и поставит аддон в папку <code>_forever_</code>. Если Windows спросит, нажми «Подробнее», затем «Выполнить в любом случае».</p></div>
+  <div class="frame step"><span class="n">2</span><b>Перезапусти игру</b><p>Если игра была открыта, закрой её и зайди снова. На экране выбора персонажа проверь, что ForeverBGRating включён в «Модификациях».</p></div>
   <div class="frame step"><span class="n">3</span><b>Играй</b><p>Вставай на поле боя один. Бои уходят на сайт, когда ты выходишь из игры или пишешь <code>/reload</code>.</p></div>
  </div>
 
@@ -296,7 +296,7 @@ textarea.field{width:100%;min-height:200px;padding:10px 12px;resize:vertical;fon
    <ul class="checks">
     <li><b>Сверь контрольную сумму.</b> В PowerShell выполни <code>Get-FileHash .\ForeverBGRating.exe</code> и сравни с <a href="https://github.com/SWITER92/forever-bg-rating/releases/latest" target="_blank" rel="noopener">SHA256SUMS.txt</a> на странице выпуска. Совпало — это тот самый файл, что собрал GitHub.</li>
     <li><b>Проверь на VirusTotal.</b> Загрузи файл на virustotal.com: его проверят десятки антивирусов.</li>
-    <li><b>Что делает приложение.</b> Читает только файл аддона <code>ForeverBGRating.lua</code> из папки игры и отправляет бои на этот сайт. Не трогает игру и другие аддоны, не просит пароли и права администратора.</li>
+    <li><b>Что делает приложение.</b> Читает журнал аддона <code>ForeverBGRating.lua</code> и отправляет бои на этот сайт. В папку игры пишет только свой аддон <code>ForeverBGRating</code>, чтобы ставить и обновлять его (это выключается в настройках). Другие аддоны и файлы игры не трогает, пароли и права администратора не просит.</li>
     <li><b>Как удалить.</b> Выключи автозапуск в настройках приложения и удали папку <code>%LOCALAPPDATA%\ForeverBGRating</code>.</li>
    </ul>
   </div>

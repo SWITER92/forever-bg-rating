@@ -66,7 +66,8 @@ footer .btn{margin-left:auto}
   <div class="tabs" id="tabs"><button class="btn tab" data-v="stats" aria-current="page">Статистика</button><button class="btn tab" data-v="sync">Отправка</button><button class="btn tab" data-v="settings">Настройки</button><button class="btn tab" data-v="about">О программе</button></div></div>
  <div class="rule"></div>
  <div class="content">
-  <div id="welcome" class="note frame" hidden><div><b class="ph" style="font-size:16px">Программа установлена.</b><br>Она будет запускаться вместе с Windows и ждать в значке у часов. Бои уходят на сайт сами, когда ты выходишь из игры или пишешь /reload. Скачанный файл можно удалить.</div><button class="x" data-act="hideWelcome" aria-label="Скрыть">✕</button></div>
+  <div id="addonNote" class="note frame" hidden></div>
+  <div id="welcome" class="note frame" hidden><div><b class="ph" style="font-size:16px">Программа установлена.</b><br>Она сама поставила аддон в папку игры и будет его обновлять. Запускается вместе с Windows и ждёт в значке у часов. Бои уходят на сайт сами, когда ты выходишь из игры или пишешь /reload. Скачанный файл можно удалить.</div><button class="x" data-act="hideWelcome" aria-label="Скрыть">✕</button></div>
 
 <style>
 .hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center;margin-bottom:14px}
@@ -164,7 +165,7 @@ const art=(map,seed)=>{const W=600,H=170,R=rng(seed||7),f=ART[map]||((W,H,R)=>`<
  return `<svg class="art" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${f(W,H,R)}</svg>`};
 const swords=c=>`<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3l10 10M3 4l10 10M20 3L10 13M21 4L11 14" stroke="${c}" stroke-width="2.4" stroke-linecap="round"/><path d="M6 15l3 3M18 15l-3 3M5 19l2 2M19 19l-2 2" stroke="${c}" stroke-width="2.4" stroke-linecap="round"/></svg>`;
 
-let V=null,cur=null,view="stats",site={},welcomeHidden=false;
+let V=null,cur=null,view="stats",site={},welcomeHidden=false,addonNoteHidden=false;
 
 const syncInfo=()=>{
  if(V.state!=="ok"&&STATE[V.state])return [V.state==="network"||V.state==="rate"?"#d9a441":"#e5493d",STATE[V.state],V.state==="nogame"?"Укажи папку игры в настройках или зайди в игру с аддоном и выйди.":V.state==="network"?"Попробую снова через 15 секунд.":"Подробности во вкладке «Отправка»."];
@@ -191,7 +192,7 @@ const siteCell=(b,sp,sent)=>{if(b.seq>sent)return `<span class="m">не отпр
  return `<span class="m">${{wait:"ждёт",party:"группа",afk:"AFK",patt:"проверка"}[m.st]||"—"}</span>`};
 
 const renderStats=()=>{const el=$("#v-stats");const ch=(V.chars||[]).find(c=>c.id===cur);
- if(!ch){el.innerHTML=`<div class="frame box prose" style="max-width:680px"><h2 class="gold">Журнал аддона пока не найден</h2><ul><li>Поставь аддон <b>ForeverBGRating</b> версии 0.2.4 или новее.</li><li>Зайди в игру и выйди из неё или напиши <b>/reload</b>: так игра сохраняет журнал.</li><li>Если игра стоит в необычном месте, укажи папку в настройках.</li></ul><button class="btn" data-act="pick">Указать папку игры…</button></div>`;return}
+ if(!ch){el.innerHTML=`<div class="frame box prose" style="max-width:680px"><h2 class="gold">Журнал аддона пока не найден</h2>${addonLine()}<ul><li>Если игра была открыта, перезапусти её полностью: новый аддон игра видит только после перезапуска.</li><li>На экране выбора персонажа открой «Модификации» и проверь, что <b>ForeverBGRating</b> включён.</li><li>Сыграй бой и выйди из игры или напиши <b>/reload</b>: так игра сохраняет журнал.</li><li>Если игра стоит в необычном месте, укажи папку World of Warcraft.</li></ul><button class="btn" data-act="pick">Указать папку игры…</button></div>`;return}
  const s=ch.stats,f=FAC[ch.faction]||["",""],cl=CLS[ch.cls]||["","#ece3cf"],sp=site[ch.id],sent=(V.sent||{})[ch.id]||0;
  const tot=s.w+s.l+s.left,rate=tot?Math.round(s.w/tot*100)+"%":"—",heal=s.avgHeal>s.avgDmg;
  let rating="—",sub="загружаю с сайта…";
@@ -209,15 +210,17 @@ const renderStats=()=>{const el=$("#v-stats");const ch=(V.chars||[]).find(c=>c.i
  <div class="frame box"><h3 class="gold">Последние бои</h3><table><thead><tr><th>Дата</th><th>Поле боя</th><th>Итог</th><th class="r">${heal?"Хил":"Урон"}</th><th class="r" title="Убийства / почётные / смерти">У / П / С</th><th class="r">Рейтинг</th></tr></thead><tbody>${ch.battles.slice(0,20).map(b=>{const r=RES[b.res]||[b.res,"m"];return `<tr><td class="num m">${dt(b.enterAt)}</td><td class="map">${esc(b.mapName)}</td><td><span class="${r[1]}">${r[0]}</span>${b.solo?"":` <span class="m">(группа)</span>`}</td><td class="r num">${b.hasStats?k(b.byHeal?b.heal:b.dmg).replace(" тыс."," т."):"—"}${b.hasStats&&b.place?` <span class="m">#${b.place}</span>`:""}</td><td class="r num">${b.hasStats?`${b.kb} / ${b.hk} / ${b.deaths}`:"—"}</td><td class="r num">${siteCell(b,sp,sent)}</td></tr>`}).join("")}</tbody></table>
  ${ch.battles.length>20?`<p class="m" style="margin:8px 0 0;font-size:12.5px">Показаны последние 20 из ${ch.battles.length}. Вся история — в профиле на сайте.</p>`:""}</div></div>`};
 
-const evText=e=>e.code==="ok"?`принято: ${e.new} ${pl(e.new,"новый бой","новых боя","новых боёв")}`:(STATE[e.code]||e.code);
+const addonLine=()=>{const a=(V.addon||[]).filter(x=>x.version);return a.length?`<p>Аддон <b>ForeverBGRating ${esc(a[0].version)}</b> уже стоит в папке игры:</p>${a.map(x=>`<div class="path">${esc(x.client)}</div>`).join("")}`:`<p>Папка WoW Forever (<b>_forever_</b>) пока не найдена, поэтому аддон не установлен.</p>`};
+const evText=e=>e.code==="addon_installed"?`аддон ${e.char} установлен`:e.code==="addon_updated"?`аддон обновлён до ${e.char}`:e.code==="addon_error"?"не удалось записать аддон в папку игры":e.code==="ok"?`принято: ${e.new} ${pl(e.new,"новый бой","новых боя","новых боёв")}`:(STATE[e.code]||e.code);
 const renderSync=()=>{const [c,t,s]=syncInfo();
  $("#v-sync").innerHTML=`<div class="frame box prose" style="max-width:none;margin-bottom:14px"><h2 class="gold">${esc(t)}</h2><p>${esc(s)}</p><p>Аддон ведёт журнал боёв, а игра сохраняет его на диск, когда ты выходишь из игры или пишешь /reload. Программа проверяет журнал раз в 15 секунд и отправляет на сайт только новые бои.</p>
  ${(V.found||[]).length?`<b>Журнал аддона:</b>${V.found.map(p=>`<div class="path">${esc(p)}</div>`).join("")}`:""}</div>
- <div class="frame box"><h3 class="gold">История отправки</h3><table><tbody>${(V.events||[]).length?V.events.map(e=>`<tr><td class="num m" style="width:120px">${dt(e.at)}</td><td>${esc(e.char)}</td><td class="r ${e.code==="ok"?"w":e.code==="network"?"m":"l"}">${esc(evText(e))}</td></tr>`).join(""):`<tr><td class="m">Отправок пока не было.</td></tr>`}</tbody></table></div>`};
+ <div class="frame box"><h3 class="gold">История отправки</h3><table><tbody>${(V.events||[]).length?V.events.map(e=>`<tr><td class="num m" style="width:120px">${dt(e.at)}</td><td>${e.code.startsWith("addon_")?"Аддон":esc(e.char)}</td><td class="r ${e.code==="ok"||e.code==="addon_installed"||e.code==="addon_updated"?"w":e.code==="network"?"m":"l"}">${esc(evText(e))}</td></tr>`).join(""):`<tr><td class="m">Отправок пока не было.</td></tr>`}</tbody></table></div>`};
 
 const renderSettings=()=>{
  $("#v-settings").innerHTML=`<div class="frame kv" style="max-width:780px">
  <div class="row"><div><b>Папка игры</b><p>${(V.found||[]).length?"Журнал аддона нашёлся сам.":"Журнал не найден. Укажи папку World of Warcraft, где лежат папки клиентов."}</p>${(V.gameDirs||[]).map(p=>`<div class="path">${esc(p)}</div>`).join("")}</div><button class="btn" data-act="pick">Указать…</button></div>
+ <div class="row"><div><label class="chk"><input type="checkbox" data-act="autoaddon" ${V.autoAddon?"checked":""}><span><b>Ставить и обновлять аддон</b><p>Программа сама кладёт аддон ForeverBGRating ${esc(V.addonVer||"")} в папку WoW Forever (_forever_) и обновляет его. Другие аддоны и файлы игры не трогает.</p></span></label>${(V.addon||[]).map(a=>`<div class="path">${esc(a.client)}: ${a.version?"версия "+esc(a.version):"не установлен"}${a.did==="error"?" — ошибка: "+esc(a.err||""):""}</div>`).join("")}</div></div>
  <div class="row"><label class="chk"><input type="checkbox" data-act="autostart" ${V.autostart?"checked":""}><span><b>Запускать вместе с Windows</b><p>Стартует свёрнутой в значок у часов.</p></span></label></div>
  <div class="row"><div><b>Сайт рейтинга</b><div class="path">${esc(V.server)}</div></div><button class="btn" data-act="site">Открыть</button></div>
  <div class="row"><div><b>Папка программы</b><p>Настройки и журнал работы (uploader.log).</p></div><button class="btn" data-act="folder">Открыть</button></div></div>`};
@@ -228,12 +231,15 @@ const renderAbout=()=>{
  <p><b>Код открыт.</b> Аддон, программа и сайт лежат на GitHub. Каждую версию программы собирает сам GitHub из этого кода.</p>
  <p><b>Что отправляется:</b> только записи о боях из журнала аддона — поле боя, время, итог, тип очереди и таблица боя (имена, классы, убийства, урон, исцеление). Никаких паролей, данных аккаунта и других файлов.</p>
  <p><b>Как удалить:</b> сними галочку «Запускать вместе с Windows», закрой программу (значок у часов → Выход) и удали папку программы.</p>
- <p class="m" style="font-size:12.5px">Рисунки полей боя нарисованы для этой программы. Шрифт Philosopher — Jovanny Lemonad, лицензия SIL OFL.</p>
+ <p><b>Аддон:</b> программа сама ставит и обновляет аддон ForeverBGRating в папке WoW Forever. Это можно выключить в настройках.</p>
+ <p class="m" style="font-size:12.5px">Арт полей боя © Blizzard Entertainment, загружается с сайта рейтинга. Шрифт Philosopher — Jovanny Lemonad, лицензия SIL OFL.</p>
  <button class="btn" data-act="github">Код на GitHub</button> <button class="btn" data-act="site">Сайт рейтинга</button></div>`};
 
 const render=()=>{if(!V)return;
  if(!cur||!(V.chars||[]).some(c=>c.id===cur))cur=(V.chars||[])[0]?.id||null;
  $("#welcome").hidden=!V.firstRun||welcomeHidden;
+ {const up=(V.addon||[]).find(a=>a.did==="updated"),n=$("#addonNote");n.hidden=!up||addonNoteHidden||!$("#welcome").hidden;
+  if(up)n.innerHTML=`<div><b class="ph" style="font-size:16px">Аддон обновлён до версии ${esc(up.version)}.</b><br>Если игра открыта, напиши в ней /reload, чтобы включилась новая версия.</div><button class="x" data-act="hideAddonNote" aria-label="Скрыть">✕</button>`}
  renderTop();({stats:renderStats,sync:renderSync,settings:renderSettings,about:renderAbout})[view]();
  for(const v of ["stats","sync","settings","about"])$("#v-"+v).hidden=v!==view;
  document.querySelectorAll("#tabs .tab").forEach(b=>b.dataset.v===view?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"))};
@@ -249,6 +255,8 @@ document.addEventListener("click",async ev=>{
  if(a==="hideWelcome"){welcomeHidden=true;render();return}
  if(a==="send"){const bs=document.querySelectorAll('[data-act="send"]');bs.forEach(b=>b.disabled=true);await call("fbrAction","send","");setTimeout(()=>{bs.forEach(b=>b.disabled=false);window.fbrUpdate()},2500);return}
  if(a==="autostart"){await call("fbrAction","autostart",t.checked?"on":"off");window.fbrUpdate();return}
+ if(a==="autoaddon"){await call("fbrAction","autoaddon",t.checked?"on":"off");window.fbrUpdate();return}
+ if(a==="hideAddonNote"){addonNoteHidden=true;render();return}
  await call("fbrAction",a,t.dataset.arg||"");if(a==="pick")window.fbrUpdate()});
 
 window.fbrUpdate();setInterval(window.fbrUpdate,20000);

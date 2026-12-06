@@ -276,6 +276,11 @@ func (a *app) action(name, arg string) string {
 		openURL(appDir())
 	case "autostart":
 		setAutostart(arg == "on")
+	case "autoaddon":
+		a.u.Cfg.NoAutoAddon = arg != "on"
+		a.u.SaveConfig()
+		a.send(true)
+		time.Sleep(time.Second)
 	case "pick":
 		if p := pickFolder(); p != "" {
 			a.u.Cfg.GameDirs = []string{p}
@@ -352,6 +357,7 @@ func main() {
 	ev, _ := windows.CreateEvent(nil, 0, 0, evName)
 
 	a := &app{u: core.New(appDir()), kick: make(chan bool, 1)}
+	a.u.Addon = bundledAddon()
 	a.u.Extra = registryRoots
 	arg := ""
 	if len(os.Args) > 1 {

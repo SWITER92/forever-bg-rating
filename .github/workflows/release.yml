@@ -27,8 +27,11 @@ jobs:
         working-directory: app
         shell: bash
         run: |
+          # the program carries the addon of the same release and installs it
+          rm -rf addon && mkdir addon && cp -r ../addon/ForeverBGRating addon/
           go mod tidy
           go vet ./...
+          go test ./core/
           go run github.com/akavel/rsrc@v0.10.2 -manifest app.manifest -ico icon.ico -arch amd64 -o rsrc_windows_amd64.syso
           VERSION="${GITHUB_REF_NAME#v}"
           mkdir -p ../dist
